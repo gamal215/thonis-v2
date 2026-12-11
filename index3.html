@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04323c">
+<meta name="description" content="ثونيس الغارقة — لعبة استكشاف على جزيرة، طوف، ومدينة تحت الماء.">
+<title>ثونيس الغارقة — v3</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#052a33;font-family:"Segoe UI","Noto Kufi Arabic","Cairo","Tahoma",system-ui,sans-serif;
+    color:#f4eee2;user-select:none;-webkit-user-select:none;touch-action:none}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+
+  /* resources */
+  #top{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;display:flex;gap:6px;flex-direction:column;align-items:flex-end}
+  .res{display:flex;align-items:center;gap:6px;background:rgba(4,40,48,.44);border:1px solid rgba(226,214,192,.2);
+    border-radius:11px;padding:4px 9px 4px 10px;font-size:12px;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+    box-shadow:0 3px 12px rgba(0,20,24,.26);transition:background .3s,border-color .3s}
+  .res.done{background:rgba(22,92,78,.6);border-color:rgba(170,226,198,.45)}
+  .res.hide{display:none}
+  .res .n{font-variant-numeric:tabular-nums;min-width:30px;text-align:left;direction:ltr;font-size:12px;opacity:.95}
+  .ico{width:14px;height:14px;flex:none;position:relative}
+  .ico.w{background:linear-gradient(180deg,#b08155,#6d4a2b);border-radius:2px;transform:rotate(-18deg)}
+  .ico.w:after{content:"";position:absolute;inset:4px 0 auto 0;height:1px;background:rgba(0,0,0,.35);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  .ico.s{background:linear-gradient(160deg,#c2bcae,#77786f);border-radius:50% 46% 52% 48%}
+  .ico.f{background:linear-gradient(180deg,#9bb262,#4d7546);border-radius:0 60% 0 60%;transform:rotate(12deg)}
+  .ico.h{background:linear-gradient(160deg,#c8fff6,#43b7b0);clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%)}
+
+  /* objectives */
+  #obj{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;max-width:172px;
+    background:rgba(4,40,48,.42);border:1px solid rgba(226,214,192,.18);border-radius:11px;padding:7px 9px;
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);font-size:11px;line-height:1.55;color:#dbe9e2}
+  #obj .t{font-size:10px;letter-spacing:.6px;color:#8fbdb5;margin-bottom:3px}
+  #obj .it{display:flex;gap:5px;align-items:flex-start;opacity:.92}
+  #obj .it .bx{width:11px;height:11px;border:1px solid rgba(226,214,192,.4);border-radius:3px;margin-top:2px;flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;color:#0d3b34}
+  #obj .it.done{opacity:.5}
+  #obj .it.done .bx{background:#8fe0bd;border-color:#8fe0bd}
+  #obj .it.done .bx:after{content:"✓"}
+
+  /* hint */
+  #hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));
+    text-align:center;font-size:12.5px;color:#eaf5ef;text-shadow:0 1px 8px rgba(0,30,34,.9);
+    opacity:0;transition:opacity .35s;padding:6px 12px;max-width:290px;background:rgba(4,32,38,.34);
+    border-radius:10px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  #hint.on{opacity:.96}
+
+  /* stick */
+  #stick{position:absolute;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));width:142px;height:142px;
+    border-radius:50%;pointer-events:auto;touch-action:none;
+    background:radial-gradient(circle at 50% 50%,rgba(9,54,62,.34),rgba(6,38,45,.5));
+    border:1px solid rgba(226,214,192,.26);box-shadow:0 6px 20px rgba(0,20,24,.3),inset 0 0 22px rgba(0,0,0,.16);
+    transition:opacity .3s}
+  #stick.hide{opacity:0;pointer-events:none}
+  #stick.on{background:radial-gradient(circle at 50% 50%,rgba(12,70,80,.44),rgba(6,38,45,.58));border-color:rgba(226,214,192,.44)}
+  #stick:before,#stick:after{content:"";position:absolute;background:rgba(226,214,192,.14)}
+  #stick:before{left:50%;top:14%;bottom:14%;width:1px;transform:translateX(-50%)}
+  #stick:after{top:50%;left:14%;right:14%;height:1px;transform:translateY(-50%)}
+  #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:0;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 38% 32%,rgba(238,231,214,.96),rgba(176,196,186,.78) 60%,rgba(120,150,144,.7));
+    border:1px solid rgba(255,255,255,.5);box-shadow:0 4px 12px rgba(0,20,24,.4);transition:transform .06s linear}
+
+  /* action buttons */
+  .btn{position:absolute;pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1px;font-family:inherit;color:#f7f1e3;
+    background:linear-gradient(180deg,rgba(51,127,108,.92),rgba(19,80,71,.94));
+    border:1px solid rgba(226,214,192,.4);box-shadow:0 8px 22px rgba(0,0,0,.4);
+    transition:opacity .22s,transform .08s;touch-action:none;overflow:hidden}
+  .btn .ic{font-size:19px;line-height:1;opacity:.95}
+  .btn .lbl{font-size:11.5px;font-weight:600;letter-spacing:.2px}
+  .btn.press{transform:scale(.94);filter:brightness(1.12)}
+  .btn.off{opacity:.34}
+  .btn.hide{opacity:0;pointer-events:none;transform:scale(.85)}
+  #btn-a{right:18px;bottom:calc(26px + env(safe-area-inset-bottom));width:94px;height:94px;
+    background:linear-gradient(180deg,rgba(214,168,96,.95),rgba(150,96,44,.96));border-color:rgba(255,235,200,.5)}
+  #btn-a .ic{font-size:21px}
+  #btn-b{right:120px;bottom:calc(46px + env(safe-area-inset-bottom));width:72px;height:72px}
+  #btn-b .ic{font-size:16px}
+  #btn-b .lbl{font-size:10.5px}
+  /* gather progress ring */
+  .btn:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;
+    background:conic-gradient(rgba(255,240,200,.75) var(--p,0%),transparent 0)}
+  .btn.busy:after{opacity:1}
+  #btn-a .lbl,#btn-a .ic{position:relative;z-index:1}
+
+  #underwater{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .5s;
+    background:radial-gradient(120% 100% at 50% 30%,rgba(24,132,140,.30),rgba(6,58,74,.62) 60%,rgba(3,26,38,.8) 100%);
+    mix-blend-mode:multiply}
+  #underwater.on{opacity:1}
+
+  #credit{position:absolute;bottom:calc(4px + env(safe-area-inset-bottom));right:12px;font-size:10px;
+    color:rgba(240,232,216,.5);letter-spacing:.4px}
+
+  /* splash */
+  #splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 30% 18%,rgba(11,86,92,.80) 0%,rgba(6,58,66,.88) 46%,rgba(3,34,40,.94) 100%);
+    transition:opacity .8s;padding:0 26px;text-align:center}
+  #splash.gone{opacity:0;pointer-events:none}
+  #splash h1{font-size:31px;font-weight:600;letter-spacing:.5px;color:#f4ecd9;text-shadow:0 4px 28px rgba(0,0,0,.5)}
+  #splash h2{font-size:12px;font-weight:400;color:#a6c9c2;margin-top:9px;letter-spacing:1.1px}
+  #splash p{font-size:12.5px;line-height:1.9;color:#cbdcd5;margin-top:20px;max-width:320px;opacity:.92}
+  #splash .keys{font-size:11px;color:#9dc0b9;margin-top:12px;line-height:1.9}
+  #go{display:inline-block;margin-top:22px;border:1px solid rgba(236,220,186,.5);color:#f4ecd9;
+    padding:12px 30px;border-radius:12px;font-size:14px;font-weight:600;background:rgba(236,220,186,.09);
+    opacity:.45;transition:opacity .4s;pointer-events:auto}
+  #go.on{opacity:1}
+  #load{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:0;right:0;display:flex;
+    flex-direction:column;align-items:center;gap:8px;font-size:11px;color:#9fc0b9;letter-spacing:.6px}
+  #load .track{width:160px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+  #loadbar{height:100%;width:2%;background:#e9d8b2;transition:width .25s}
+
+  /* end */
+  #end{position:fixed;inset:0;z-index:19;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,rgba(30,16,6,.42),rgba(4,20,24,.9));opacity:0;pointer-events:none;
+    transition:opacity 1.2s;padding:0 30px;text-align:center}
+  #end.on{opacity:1;pointer-events:auto}
+  #end h3{font-size:23px;color:#ffe8c2;font-weight:600;text-shadow:0 3px 24px rgba(255,150,60,.35)}
+  #end p{font-size:13px;color:#e4d6c2;margin-top:13px;line-height:1.95;max-width:310px}
+  #end .row{display:flex;gap:10px;margin-top:24px}
+  #end button{font-family:inherit;font-size:13px;font-weight:600;padding:11px 20px;border-radius:11px;
+    border:1px solid rgba(236,220,186,.45);background:rgba(236,220,186,.12);color:#f7efdd}
+  #end button.primary{background:linear-gradient(180deg,#d9a95f,#9c662c);border-color:rgba(255,235,200,.5)}
+  #fade{position:fixed;inset:0;z-index:18;background:#03181d;opacity:0;pointer-events:none;transition:opacity 1s}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="underwater"></div>
+<div class="hud">
+  <div id="top">
+    <div class="res" id="r-w"><div class="ico w"></div><span class="n">0/6</span></div>
+    <div class="res" id="r-s"><div class="ico s"></div><span class="n">0/3</span></div>
+    <div class="res" id="r-f"><div class="ico f"></div><span class="n">0/4</span></div>
+    <div class="res hide" id="r-h"><div class="ico h"></div><span class="n">0/3</span></div>
+  </div>
+
+  <div id="obj">
+    <div class="t">الأهداف</div>
+    <div class="it" data-k="mats"><div class="bx"></div><span>اجمع الخشب والحجر والألياف</span></div>
+    <div class="it" data-k="shards"><div class="bx"></div><span>أحجار النور من المدينة الغارقة</span></div>
+    <div class="it" data-k="raft"><div class="bx"></div><span>ابنِ الطوف</span></div>
+    <div class="it" data-k="crossed"><div class="bx"></div><span>اعبر إلى الجزيرة الثانية</span></div>
+    <div class="it" data-k="lit"><div class="bx"></div><span>أشعل منارة ثونيس</span></div>
+  </div>
+
+  <div id="hint"></div>
+
+  <div id="stick"><div id="knob"></div></div>
+  <div class="btn" id="btn-a"><span class="ic">●</span><span class="lbl">اجمع</span></div>
+  <div class="btn hide" id="btn-b"><span class="ic">▸</span><span class="lbl">ابنِ الطوف</span></div>
+
+  <div id="credit">© جمال أيمن</div>
+</div>
+
+<div id="fade"></div>
+
+<div id="end">
+  <h3 id="end-title">أشرقت منارة ثونيس</h3>
+  <p id="end-text">تحت الماء، ما زالت ثونيس قائمة. والآن عاد الضوء إلى أعلاها.</p>
+  <div class="row">
+    <button class="primary" id="end-again">العب من جديد</button>
+    <button id="end-stay">أكمل الاستكشاف</button>
+  </div>
+</div>
+
+<div id="splash">
+  <h1>ثونيس الغارقة</h1>
+  <h2>جزيرتان، مدينة تحت الماء، ومنارة منطفئة</h2>
+  <p>اجمع الخشب والحجر والألياف، اغص إلى المدينة الغارقة لتأخذ أحجار النور، ابنِ طوفًا واعبر إلى الجزيرة الثانية، ثم أشعل المنارة.</p>
+  <div class="keys">العصا على اليسار للحركة، والأزرار على اليمين للأفعال</div>
+  <b id="go">جارٍ التحميل</b>
+  <div id="load"><div class="track"><div id="loadbar"></div></div><span id="loadtxt">جارٍ التحميل</span></div>
+</div>
+
+<script src="p1.js?v=12"></script>
+<script src="p2.js?v=12"></script>
+<script src="p3.js?v=12"></script>
+<script src="p4.js?v=12"></script>
+<script>
+(function(){
+  var b = atob(window.__G || "");
+  var u = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  var ds = new DecompressionStream("gzip");
+  new Response(new Blob([u]).stream().pipeThrough(ds)).text().then(function(code){
+    (0, eval)(code);
+  }).catch(function(e){
+    var t = document.getElementById("loadtxt");
+    if (t) t.textContent = "تعذر التحميل";
+    console.error(e);
+  });
+})();
+</script>
+</body>
+</html>
