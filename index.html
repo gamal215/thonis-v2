@@ -41,8 +41,9 @@
   #credit{position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));left:10px;font-size:10.5px;
     color:rgba(240,232,216,.55);letter-spacing:.4px}
   #splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:radial-gradient(120% 90% at 30% 18%,rgba(11,86,92,.92) 0%,rgba(6,58,66,.95) 46%,rgba(3,34,40,.97) 100%);
+    background:radial-gradient(120% 90% at 30% 18%,rgba(11,86,92,.80) 0%,rgba(6,58,66,.88) 46%,rgba(3,34,40,.94) 100%);
     transition:opacity .8s;padding:0 30px;text-align:center}
+  #splash.gone{opacity:0;pointer-events:none}
   #splash h1{font-size:32px;font-weight:600;letter-spacing:.5px;color:#f4ecd9;text-shadow:0 4px 28px rgba(0,0,0,.5)}
   #splash h2{font-size:12.5px;font-weight:400;color:#a6c9c2;margin-top:9px;letter-spacing:1.2px}
   #splash p{font-size:13px;line-height:1.95;color:#cbdcd5;margin-top:26px;max-width:330px;opacity:.92}
