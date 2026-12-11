@@ -1,0 +1,27 @@
+ثونيس الغارقة — مصادر الموديلات والتراخيص
+
+كل الموديلات من Kenney (www.kenney.nl) بترخيص CC0 1.0
+(Creative Commons Zero — public domain، يسمح بالاستخدام التجاري والتعديل بلا شروط):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+- assets/models/character.glb      ← Mini Characters 1  → character-male-a.glb
+- assets/models/palm-tall.glb      ← Nature Kit        → tree_palmDetailedTall.glb
+- assets/models/palm-bend.glb      ← Nature Kit        → tree_palmBend.glb
+- assets/models/palm-short.glb     ← Nature Kit        → tree_palmShort.glb
+- assets/models/stone-a.glb        ← Nature Kit        → stone_largeA.glb
+- assets/models/stone-b.glb        ← Nature Kit        → stone_largeC.glb
+- assets/models/stone-c.glb        ← Nature Kit        → stone_smallB.glb
+- assets/models/log.glb            ← Nature Kit        → log.glb
+- assets/models/log-large.glb      ← Nature Kit        → log_large.glb
+- assets/models/grass.glb          ← Nature Kit        → grass_large.glb
+- assets/models/reeds.glb          ← Nature Kit        → plant_flatTall.glb
+- assets/models/bush.glb           ← Nature Kit        → plant_bush.glb
+- assets/models/flower.glb         ← Nature Kit        → flower_yellowA.glb
+- assets/models/cliff.glb          ← Nature Kit        → cliff_block_rock.glb
+
+المحرك: three.js r187 — رخصة MIT — https://github.com/mrdoob/three.js
+
+الأطلال المصرية (الأعمدة، الكتل، المسلة الساقطة، الرأس العملاق، البوابة)
+مبنية داخل المشروع من أشكال هندسية أساسية، لا موديلات خارجية.
+
+الملفات الأصلية أُعيد تلوينها إلى لوحة ألوان واحدة للعبة.
