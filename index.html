@@ -976,14 +976,16 @@ var WATER_FS = [
 ' if (uWake > 0.01) {',
 '  vec2 bp = vXZ - uBoat; vec2 pr = vec2(-uBDir.y, uBDir.x);',
 '  float along = dot(bp, uBDir); float across = abs(dot(bp, pr)); float back = -along;',
-'  float L = 22.0 + 46.0*uWake;',
-'  float brk = 0.55 + 0.45*sin(vXZ.x*2.7 + vXZ.y*2.3 + t*2.6);',
-'  float ring = 1.0 - smoothstep(1.5, 3.5, length(bp));',
-'  float wid = 1.7 + 0.10*max(back, 0.0);',
-'  float trail = (1.0 - smoothstep(wid*0.20, wid, across)) * (1.0 - smoothstep(0.0, L, back)) * step(0.0, back);',
-'  float arm = abs(across - (1.9 + 0.34*max(back, 0.0)));',
-'  float arms = (1.0 - smoothstep(0.10, 0.95, arm)) * (1.0 - smoothstep(0.0, L*0.62, back)) * step(0.0, back);',
-'  float wf = (ring*0.95 + trail*0.62 + arms*0.55) * (0.55 + 0.45*brk) * smoothstep(0.0, 0.10, uWake);',
+'  float L = 15.0 + 30.0*uWake;',
+'  float brk = 0.45 + 0.55*sin(vXZ.x*3.4 + vXZ.y*2.9 + t*3.1);',
+'  float brk2 = 0.55 + 0.45*sin(vXZ.x*1.3 - vXZ.y*1.7 - t*1.4);',
+'  float ring = 1.0 - smoothstep(1.15, 2.55, length(bp));',
+'  float wid = 1.05 + 0.075*max(back, 0.0);',
+'  float trail = (1.0 - smoothstep(wid*0.35, wid, across)) * (1.0 - smoothstep(0.0, L, back)) * step(0.0, back);',
+'  float arm = abs(across - (1.45 + 0.26*max(back, 0.0)));',
+'  float arms = (1.0 - smoothstep(0.05, 0.50, arm)) * (1.0 - smoothstep(0.0, L*0.85, back)) * step(0.0, back);',
+'  float bow = (1.0 - smoothstep(0.6, 2.0, length(bp - uBDir*2.4))) * 0.9;',
+'  float wf = (ring*1.0 + trail*0.55 + arms*1.15 + bow) * (0.35 + 0.65*brk) * (0.70 + 0.30*brk2) * smoothstep(0.0, 0.10, uWake);',
 '  foam = clamp(foam + wf, 0.0, 1.0);',
 ' }',
 ' vec3 V = normalize(uCam - vW);',
@@ -3253,6 +3255,16 @@ function arrivePort() {
   if (navigator.vibrate) navigator.vibrate([16, 50, 16]);
   refreshVitals();
 }
+function bowSpray(V, dt) {
+  S.sprayT = (S.sprayT || 0) - dt;
+  if (S.sprayT > 0) return;
+  S.sprayT = 0.11;
+  var bx = V.x + Math.sin(V.yaw) * 2.6, bz = V.z + Math.cos(V.yaw) * 2.6;
+  var px = Math.cos(V.yaw), pz = -Math.sin(V.yaw);
+  var wy = waveH(bx, bz, S.t) + 0.28;
+  spawnPart(bx + px * 0.95, wy, bz + pz * 0.95, 1);
+  spawnPart(bx - px * 0.95, wy, bz - pz * 0.95, 1);
+}
 function updateVoyage(dt) {
   var V = S.voyage;
   if (!V) return;
@@ -3276,6 +3288,7 @@ function updateVoyage(dt) {
     S.px = V.x; S.pz = V.z; S.py = waveH(V.x, V.z, S.t) + 1.1;
     S.yaw = V.yaw; camTargetYaw = V.yaw;
     S.step += sp * dt * 1.4;
+    bowSpray(V, dt);
     if (V.hp < 100) V.hp = Math.min(100, V.hp + dt * 2.2);
     questTick(dt);
     return;
@@ -3293,6 +3306,7 @@ function updateVoyage(dt) {
   S.px = V.x; S.pz = V.z; S.py = waveH(V.x, V.z, S.t) + 1.1;
   S.yaw = V.yaw; camTargetYaw = V.yaw;
   S.step += sp * dt * 1.4;
+  bowSpray(V, dt);
   if (V.hp < 100) V.hp = Math.min(100, V.hp + dt * 1.6);
   if (S.crew) {
     if (S.crew.call > 0) {
@@ -3435,28 +3449,6 @@ function drawSea() {
       for (var k2 = 0; k2 < 6; k2++) {
         var a = k2 / 6 * 6.2832 + Math.sin(S.t * 0.7 + k2) * 0.25;
         drawLit(octoTentVBO, chain(T(M.x, by, M.z), Ry(a), Rx(0.5 + Math.sin(S.t * 1.3 + k2) * 0.22)), false);
-      }
-    }
-  }
-  if (S.mode !== 'dive') {
-    // sails on the horizon: the sea keeps going after the frame
-    for (var fs = 0; fs < 5; fs++) {
-      var fang = fs * 1.32 + S.t * 0.012, frad = 150 + fs * 17;
-      var fx = S.px + Math.cos(fang) * frad, fz = S.pz + Math.sin(fang) * frad;
-      if (groundH(fx, fz) > -2.5) continue;
-      drawLit(merchVBO, chain(T(fx, waveH(fx, fz, S.t), fz), Ry(fang + 1.35), Sc(2.4)), false);
-    }
-    // gulls that follow a boat at sea
-    if (S.mode === 'ship' && S.voyage) {
-      for (var gg = 0; gg < 4; gg++) {
-        var ga = S.t * 0.5 + gg * 1.57, gr = 5.5 + gg * 1.1;
-        var gx = S.px + Math.cos(ga) * gr, gz = S.pz + Math.sin(ga) * gr;
-        var gy = S.py + 4.2 + Math.sin(S.t * 1.3 + gg) * 0.55;
-        var ghd = -ga - Math.PI / 2;
-        drawLit(birdVBO, chain(T(gx, gy, gz), Ry(ghd)), false);
-        var gfl = Math.sin(S.t * 7.5 + gg) * 0.55;
-        drawLit(wingVBO, chain(T(gx, gy, gz), Ry(ghd), T(0.05, 0.03, 0), Rz(gfl)), false);
-        drawLit(wingVBO, chain(T(gx, gy, gz), Ry(ghd), T(-0.05, 0.03, 0), Rz(Math.PI - gfl)), false);
       }
     }
   }
@@ -3624,8 +3616,8 @@ function update(dt) {
     /* the merchant's dhow is steered by updateVoyage */
   }
 
-  var wantDist = S.mode === 'dive' ? 3.9 : (S.mode === 'ship' ? 15.5 : 7.6);
-  var wantPitch = (S.mode === 'dive' ? 14 : (S.mode === 'ship' ? 30 : 34)) * Math.PI / 180;
+  var wantDist = S.mode === 'dive' ? 3.9 : (S.mode === 'ship' ? 19.5 : 7.6);
+  var wantPitch = (S.mode === 'dive' ? 14 : (S.mode === 'ship' ? 35 : 34)) * Math.PI / 180;
   camDist += (wantDist - camDist) * Math.min(1, dt * 2.4);
   camPitch += (wantPitch - camPitch) * Math.min(1, dt * 2.4);
   camYaw = angLerp(camYaw, camTargetYaw, 1 - Math.pow(0.004, dt));
