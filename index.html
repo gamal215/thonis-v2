@@ -2812,12 +2812,13 @@ function updateNavy(dt) {
       steerTo(N, S.px, S.pz, 6.2, dt);
       if (dpNow < 7 && !S.menu && !N.asked) { N.asked = 1; openInspection(K, N); }
       if (dpNow > 70) N.asked = 0;
-    } else if (S.mode !== 'walk' && dpNow < 34 && S.hailT <= 0 && !S.menu && !(questOn && (S.t - questT0) < 6)) {
-      // a routine stop: the galley closes in and asks you to heave to
+    } else if (S.mode !== 'walk' && dpNow < 95 && S.hailT <= 0 && !S.menu && !(questOn && (S.t - questT0) < 6)) {
+      // a routine stop, guaranteed: the galley breaks off whatever it was doing,
+      // runs you down and asks you to heave to
       N.st = 'hail';
-      steerTo(N, S.px, S.pz, 5.2, dt);
+      steerTo(N, S.px, S.pz, 16.5, dt);
       if (dpNow < 9 && !N.asked) { N.asked = 1; openInspection(K, N); }
-      if (dpNow > 46) N.asked = 0;
+      if (dpNow > 150) N.asked = 0;
     } else if (prey && S.standing[K.id] > 18) {
       N.st = 'fight';
       steerTo(N, prey.x, prey.z, 6.8, dt);
@@ -4139,9 +4140,10 @@ function startQuest(st) {
   // one galley patrols the route, so the voyage has a navy that can stop you
   var patrol = makeNavy(K2);
   var ra = route[0], rb = route[route.length - 1];
-  patrol.x = ra[0] + (rb[0] - ra[0]) * 0.55 + 6;
-  patrol.z = ra[1] + (rb[1] - ra[1]) * 0.55 - 5;
+  patrol.x = ra[0] + (rb[0] - ra[0]) * 0.5 + 2;
+  patrol.z = ra[1] + (rb[1] - ra[1]) * 0.5 - 2;
   patrol.st = 'patrol';
+  patrol.toll = 1;   // this one always hails the player
   NAVY.push(patrol);
   questT0 = S.t;
   questBanner();
