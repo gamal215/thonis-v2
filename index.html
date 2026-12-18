@@ -1454,7 +1454,7 @@ var S = {
   goto: null, spd: 0, lean: 0, partT: 0, vx: 0, vz: 0, wasInWater: 0,
   hp: 100, dinar: 20, hull: 100, harpoon: 0, contraband: 0, standing: {},
   job: null, voyage: null, menu: null, dead: 0, strikeT: 0, swing: 0, hitFlash: 0,
-  navyAngry: null, navyAngryT: 0,
+  navyAngry: null, navyAngryT: 0, hailT: 0,
   cargo: { fish: 0, papyrus: 0, blocks: 0, honey: 0 }, cargoCap: 14,
   crew: null, claimed: { serp: 0, octo: 0, shark: 0 }, threatT: 0, crewNote: 0
 };
@@ -2812,6 +2812,12 @@ function updateNavy(dt) {
       steerTo(N, S.px, S.pz, 6.2, dt);
       if (dpNow < 7 && !S.menu && !N.asked) { N.asked = 1; openInspection(K, N); }
       if (dpNow > 70) N.asked = 0;
+    } else if (S.mode !== 'walk' && dpNow < 34 && S.hailT <= 0 && !S.menu && !(questOn && (S.t - questT0) < 6)) {
+      // a routine stop: the galley closes in and asks you to heave to
+      N.st = 'hail';
+      steerTo(N, S.px, S.pz, 5.2, dt);
+      if (dpNow < 9 && !N.asked) { N.asked = 1; openInspection(K, N); }
+      if (dpNow > 46) N.asked = 0;
     } else if (prey && S.standing[K.id] > 18) {
       N.st = 'fight';
       steerTo(N, prey.x, prey.z, 6.8, dt);
@@ -3196,28 +3202,56 @@ function openNews(K) {
 
 // ---------- navy inspection ----------
 function openInspection(K, N) {
-  openMenu('تفتيش البحرية — ' + K.name,
-    'البحرية لقت معاك بضاعة مسروقة. الغرامة ' + PASS_COST + ' دينار، والبضاعة بتتسحب.',
-    [
-      {
-        label: 'ادفع الغرامة', sub: PASS_COST + ' دينار', dis: S.dinar < PASS_COST, hot: true,
-        fn: function () {
-          S.dinar -= PASS_COST; S.contraband = 0; SEA.fines++;
-          S.standing[K.id] = Math.max(0, S.standing[K.id] - 5);
-          refreshVitals(); closeMenu(); setHint('دفعت الغرامة — البحرية سابتك تمشي', 4500);
-        }
-      },
-      {
-        label: 'ارفض التفتيش', sub: 'البحرية هتفتح عليك نار',
-        fn: function () {
-          S.standing[K.id] = Math.max(0, S.standing[K.id] - 14);
-          S.navyAngry = K.id; S.navyAngryT = 60;
-          N.asked = 1; N.st = 'attack'; N.cool = 1.0;
-          closeMenu(); setHint('رفضت التفتيش — البحرية فتحت عليك نار، اهرب', 4500);
-          if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
-        }
+  var stolen = S.contraband, fine = 12 + 6 * Math.max(1, stolen), bribe = Math.round(fine * 0.45);
+  var opts = [];
+  if (stolen > 0) {
+    opts.push({
+      label: 'ادفع الغرامة', sub: fine + ' دينار والبضاعة تتسحب', dis: S.dinar < fine, hot: true,
+      fn: function () {
+        S.dinar -= fine; S.contraband = 0; SEA.fines++;
+        S.standing[K.id] = Math.max(0, S.standing[K.id] - 5);
+        S.hailT = 70;
+        refreshVitals(); closeMenu(); setHint('دفعت الغرامة — البحرية سابتك تمشي', 4500);
       }
-    ], K.cloth);
+    });
+    opts.push({
+      label: 'ادفع رشوة', sub: bribe + ' دينار وتسيب البضاعة', dis: S.dinar < bribe,
+      fn: function () {
+        S.dinar -= bribe; S.standing[K.id] = Math.max(0, S.standing[K.id] - 3); S.hailT = 70;
+        refreshVitals(); closeMenu(); setHint('الضابط خد الرشوة وساب البضاعة — بس سمحتك نزلت', 4800);
+      }
+    });
+    opts.push({
+      label: 'ارفض التفتيش', sub: 'البحرية هتفتح عليك نار', hot: true,
+      fn: function () {
+        S.standing[K.id] = Math.max(0, S.standing[K.id] - 14);
+        S.navyAngry = K.id; S.navyAngryT = 60;
+        N.asked = 1; N.st = 'attack'; N.cool = 1.0;
+        closeMenu(); setHint('رفضت التفتيش — البحرية فتحت عليك نار، اهرب', 4500);
+        if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
+      }
+    });
+  } else {
+    opts.push({
+      label: 'اتفتّش', sub: 'مفيش حاجة ممنوعة — سمعة +٣', hot: true,
+      fn: function () {
+        S.standing[K.id] = Math.min(100, S.standing[K.id] + 3); S.hailT = 70;
+        refreshVitals(); closeMenu(); setHint('التفتيش خلص — نضيف، سمعة ' + K.name + ' زادت', 4200);
+      }
+    });
+    opts.push({
+      label: 'كمّل طريقك', sub: 'البحرية هتزعل شوية',
+      fn: function () {
+        S.standing[K.id] = Math.max(0, S.standing[K.id] - 2); S.hailT = 90;
+        N.asked = 1;
+        closeMenu(); setHint('مشيت من غير تفتيش — البحرية سجّلت ملاحظة عليك', 4200);
+      }
+    });
+  }
+  var line = stolen > 0
+    ? 'البحرية وقفتك. معاك ' + stolen + ' بضاعة ممنوعة. الغرامة ' + fine + ' دينار والبضاعة بتتسحب — أو تدفع رشوة، أو تجري.'
+    : 'البحرية وقفتك تفتيش روتيني في عرض ' + K.name + '. مفيش معاك حاجة ممنوعة — الوقفة بتاخد وقت بس.';
+  openMenu('تفتيش البحرية — ' + K.name, line, opts, K.cloth);
 }
 
 // ---------- voyage ----------
@@ -3355,6 +3389,7 @@ function updateSea(dt) {
     if (S.hitFlash <= 0) document.getElementById('flash').classList.remove('on');
   }
   if (S.navyAngryT > 0) { S.navyAngryT -= dt; if (S.navyAngryT <= 0) { S.navyAngry = null; } }
+  if (S.hailT > 0) S.hailT -= dt;
   updateVoyage(dt);
   updatePirates(dt);
   updateNavy(dt);
@@ -4101,6 +4136,13 @@ function startQuest(st) {
     mon('shark', 0.68, 10, -8, 30);
     huntPirate(route, 0.45);
   }
+  // one galley patrols the route, so the voyage has a navy that can stop you
+  var patrol = makeNavy(K2);
+  var ra = route[0], rb = route[route.length - 1];
+  patrol.x = ra[0] + (rb[0] - ra[0]) * 0.55 + 6;
+  patrol.z = ra[1] + (rb[1] - ra[1]) * 0.55 - 5;
+  patrol.st = 'patrol';
+  NAVY.push(patrol);
   questT0 = S.t;
   questBanner();
   setHint(questStage === 2 ? 'الرحلة التانية: 4 صناديق لحد ميناء سايس — البحر أوسع والوحوش أكتر' : 'دوس على البحر عشان توجّه المركب — أول صندوق قدامك', 7000);
@@ -4227,6 +4269,7 @@ window.__thonis = {
   money: function (n) { S.dinar = n; refreshVitals(); },
   sail: function (a, b) { startVoyage(KING[a], KING[b]); },
   merchant: function (id) { openMerchant(KING[id]); },
+  inspect: function (id, stolen) { S.contraband = stolen || 0; S.mode = 'ship'; openInspection(KING[id || 'thonis'], NAVY[0]); },
   strike: strike, dmg: function (n) { damagePlayer(n, 'اختبار'); },
   tick: function (n, dt) { for (var i = 0; i < n; i++) update(dt || 0.05); return S.mode; },
   hurt: damageCraft, sea: function () { return { mode: S.mode, hp: S.hp, dinar: S.dinar, hull: S.hull, contraband: S.contraband, standing: S.standing, voy: !!S.voyage, menu: !!S.menu }; },
