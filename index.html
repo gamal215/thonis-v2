@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#04323c">
-<meta name="description" content="ثونيس الغارقة — لعبة استكشاف على جزيرتين، طوف، مدينة تحت الماء، ومنارة منطفئة.">
-<title>ثونيس الغارقة — v4</title>
+<meta name="description" content="ثونيس الغارقة — ممالك وتجار وقراصنة وبحرية ووحوش بحرية: تجارة بين الممالك، طاقم على مركب تاجر، قراصنة، بحرية، ووحوش.">
+<title>ثونيس الغارقة — رحلة واحدة</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;background:#052a33;
@@ -127,6 +127,85 @@
   #credit{position:absolute;bottom:calc(3px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
     font-size:9px;color:rgba(232,224,210,.45);letter-spacing:.4px;white-space:nowrap}
 
+
+  /* vitals: health, coin, raft hull, kingdom flag */
+  #leftcol{position:absolute;top:calc(7px + env(safe-area-inset-top));left:8px;display:flex;
+    flex-direction:column;gap:5px;align-items:flex-start;max-width:172px}
+  #vitals{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;align-items:center}
+  #obj{position:static;max-width:172px}
+  #hpwrap{display:flex;align-items:center;gap:5px;background:rgba(3,30,36,.46);border:1px solid rgba(226,214,192,.16);
+    border-radius:9px;padding:3px 7px 3px 6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #hpbar{width:58px;height:6px;border-radius:4px;background:rgba(0,0,0,.42);overflow:hidden;flex:none}
+  #hpfill{display:block;height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,#5fc08a,#93dda0);
+    transition:width .25s}
+  #hpfill.low{background:linear-gradient(90deg,#d2553f,#e8875c)}
+  #hpnum{font-size:9.5px;color:#cfe3dd;font-variant-numeric:tabular-nums;min-width:16px;text-align:left;direction:ltr}
+  #hull{width:58px;height:5px;border-radius:4px;background:rgba(0,0,0,.42);overflow:hidden;flex:none;display:none}
+  #hull.on{display:block}
+  #qhull{display:none;align-items:center;gap:5px;font-size:10px;color:#dfeee9;
+    background:rgba(9,19,25,.72);border:1px solid rgba(232,192,112,.3);border-radius:9px;padding:3px 8px}
+  body.quest #qhull{display:flex}
+  body.quest #hull{display:none}
+  body.quest #hpwrap{display:none}
+  #qhull b{color:#ffd98a;font-size:11px;font-weight:700}
+  #hullfill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b98a4a,#e0bc7c)}
+  #coins{display:flex;align-items:center;gap:4px;background:rgba(3,30,36,.46);border:1px solid rgba(226,214,192,.16);
+    border-radius:9px;padding:2px 7px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:10.5px;color:#f0e2c0}
+  #coins i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fdf3cf,#e0bd62 60%,#a9853a);flex:none}
+  #coins b{font-variant-numeric:tabular-nums;direction:ltr;font-weight:600}
+  #kingtag{display:none;align-items:center;gap:4px;background:rgba(3,30,36,.5);border:1px solid rgba(226,214,192,.2);
+    border-radius:9px;padding:2px 7px;font-size:10px;color:#d9e7e2;backdrop-filter:blur(6px)}
+  #kingtag.on{display:flex}
+  #kingtag b{font-variant-numeric:tabular-nums;direction:ltr;font-weight:600;color:#f0d696}
+  #cargo{display:none;align-items:center;gap:4px;background:rgba(3,30,36,.46);border:1px solid rgba(226,214,192,.16);
+    border-radius:9px;padding:2px 7px;font-size:10.5px;color:#e9dcc2;backdrop-filter:blur(6px)}
+  #cargo.on{display:flex}
+  #cargo i{width:9px;height:8px;border-radius:2px;background:linear-gradient(180deg,#c8a06a,#8d6a3f);flex:none}
+  #cargo b{font-variant-numeric:tabular-nums;direction:ltr;font-weight:600}
+  #threat{position:absolute;left:50%;transform:translateX(-50%);top:calc(92px + env(safe-area-inset-top));
+    min-width:140px;max-width:64%;padding:4px 10px 5px;border-radius:10px;background:rgba(56,12,10,.66);
+    border:1px solid rgba(232,140,110,.5);opacity:0;transition:opacity .22s;text-align:center;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #threat.on{opacity:1}
+  #threat .tn{font-size:10.5px;color:#f8ddca;font-weight:700;line-height:1.5}
+  #threat .tb{display:flex;align-items:center;gap:5px;margin-top:4px}
+  #threat .tb span{font-size:9px;color:#f0c8b0;white-space:nowrap}
+  #threat .tbar{flex:1;height:4px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden}
+  #threat .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e2704a,#f0b06a);transition:width .2s}
+
+  /* port / merchant sheet */
+  #menu{position:fixed;inset:0;z-index:17;display:flex;align-items:flex-end;justify-content:center;
+    background:linear-gradient(180deg,rgba(2,18,22,0),rgba(2,18,22,.74));opacity:0;pointer-events:none;
+    transition:opacity .22s;padding:0 9px calc(9px + env(safe-area-inset-bottom))}
+  #menu.on{opacity:1;pointer-events:auto}
+  .mcard{width:100%;max-width:420px;max-height:80vh;overflow:auto;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,rgba(9,44,50,.975),rgba(4,28,33,.985));border:1px solid rgba(226,214,192,.22);
+    border-radius:18px;padding:11px 11px 12px;box-shadow:0 -8px 34px rgba(0,0,0,.55)}
+  .mtop{display:flex;align-items:center;gap:8px}
+  .mflag{width:15px;height:15px;border-radius:4px;flex:none;box-shadow:0 0 9px rgba(255,220,150,.28)}
+  #mtitle{font-size:14.5px;font-weight:600;color:#f4ecdc;flex:1 1 auto;line-height:1.4}
+  #mclose{width:32px;height:32px;border-radius:50%;border:1px solid rgba(226,214,192,.28);
+    background:rgba(8,40,46,.85);color:#e8dcc6;font-size:14px;font-family:inherit;flex:none;padding:0}
+  #msub{font-size:11px;line-height:1.75;color:#a9c6c0;margin:6px 2px 9px}
+  #mopts{display:flex;flex-direction:column;gap:7px}
+  .mopt{display:flex;flex-direction:column;gap:2px;width:100%;text-align:right;font-family:inherit;
+    min-height:46px;justify-content:center;padding:8px 12px;border-radius:12px;
+    border:1px solid rgba(226,214,192,.22);background:rgba(12,52,58,.82);color:#f0e9dc;
+    transition:background .15s,border-color .15s}
+  .mopt.hot{border-color:rgba(240,214,150,.55);background:linear-gradient(180deg,rgba(44,110,96,.92),rgba(20,66,62,.92))}
+  .mopt.dis{opacity:.42}
+  .mopt .ol{font-size:13px;font-weight:600;line-height:1.4}
+  .mopt .os{font-size:10.5px;color:#9fc4bf;line-height:1.5}
+  .mopt:active{background:rgba(30,90,84,.95)}
+
+  /* damage flash */
+  #vig{position:fixed;inset:0;z-index:9;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 46%,rgba(0,0,0,0) 42%,rgba(2,20,24,.20) 78%,rgba(1,14,17,.42) 100%)}
+  #vig{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 52%, rgba(10,16,24,.42) 100%)}
+  #flash{position:fixed;inset:0;z-index:16;pointer-events:none;opacity:0;transition:opacity .18s;
+    background:radial-gradient(circle at 50% 55%,rgba(190,40,30,0) 45%,rgba(178,32,24,.34) 100%)}
+  #flash.on{opacity:1;transition:opacity .05s}
+
   #splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
     background:radial-gradient(120% 90% at 30% 18%,#0b5d63 0%,#063d45 46%,#03262c 100%);
     transition:opacity .8s;padding:0 26px;text-align:center}
@@ -149,20 +228,47 @@
     border:1px solid rgba(226,214,192,.4);background:rgba(10,52,58,.9);color:#f2ece2}
   #end button.primary{background:linear-gradient(180deg,#2f7d6e,#175a52);border-color:rgba(240,214,150,.5)}
   #fade{position:fixed;inset:0;z-index:18;background:#02161a;opacity:0;pointer-events:none;transition:opacity 1s}
+#quest{position:absolute;top:8px;left:8px;right:8px;display:none;direction:rtl;flex-direction:column;gap:4px;
+  background:linear-gradient(180deg,rgba(12,26,32,.86),rgba(9,19,25,.74));border:1px solid rgba(232,192,112,.55);
+  border-radius:11px;padding:7px 11px 8px;font-size:11.5px;line-height:1.45;color:#f4e8d0;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+body.quest #quest{display:flex}
+body.quest #top,body.quest #obj,body.quest #cargo,body.quest #coins,body.quest #kingtag,body.quest #btnSub{display:none}
+body.quest #leftcol{top:96px}
+#quest .qr1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#quest .qr2{margin-top:3px}
+#quest b{color:#ffd98a;font-size:13.5px;font-weight:700;white-space:nowrap;letter-spacing:.2px}
+#quest .qt{display:block;color:#dfeee9;font-size:11px;line-height:1.55}
+#quest .qp{font-weight:700;color:#0d2a26;background:#ffd98a;border-radius:7px;padding:1px 7px;
+  white-space:nowrap;font-size:11.5px;letter-spacing:0}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="wet"></div>
+<div id="vig"></div>
 <div class="hud">
-  <div id="obj"></div>
+  <div id="quest"><div class="qr1"><b id="qtitle">رحلة ثونيس</b><span class="qp" id="qprog">بضاعة 0/3</span></div><div class="qr2"><span class="qt" id="qtext"></span></div></div>
   <div id="top">
     <div class="res" id="r-w"><div class="ico w"></div><span class="n">0/6</span></div>
     <div class="res" id="r-s"><div class="ico s"></div><span class="n">0/3</span></div>
     <div class="res" id="r-f"><div class="ico f"></div><span class="n">0/4</span></div>
     <div class="res" id="r-l"><div class="ico l"></div><span class="n">0/3</span></div>
   </div>
+
+  <div id="leftcol">
+    <div id="vitals">
+      <div id="hpwrap"><div id="hpbar"><i id="hpfill"></i></div><span id="hpnum">100</span></div>
+      <div id="coins"><i></i><b id="dnum">20</b><span>دينار</span></div>
+      <div id="cargo"><i></i><b id="cnum">0/14</b></div>
+      <div id="hull"><i id="hullfill"></i></div>
+      <div id="qhull"><span>صحة المركب</span><b id="qhnum">100</b></div>
+      <div id="kingtag"><span id="kname"></span></div>
+    </div>
+    <div id="obj"></div>
+  </div>
+
   <div id="hint"></div>
+  <div id="threat"><div class="tn" id="tname"></div><div class="tb"><span id="tcap">صحة القراصنة</span><div class="tbar"><i id="tfill"></i></div></div></div>
   <div id="breath"><i></i></div>
 
   <div id="stick"><div id="knob"></div></div>
@@ -179,7 +285,7 @@
   </div>
 
   <div id="tags"></div>
-  <div id="credit">© جمال أيمن ٢٠٢٦</div>
+  <div id="credit">© جمال أيمن 2026</div>
 </div>
 
 <div id="dlg">
@@ -188,6 +294,14 @@
   <button id="dnext">التالي</button>
 </div>
 
+<div id="menu"><div class="mcard">
+  <div class="mtop"><div class="mflag" id="mflag"></div><h4 id="mtitle"></h4><button id="mclose">✕</button></div>
+  <p id="msub"></p>
+  <div id="mopts"></div>
+</div></div>
+
+<div id="vig"></div>
+<div id="flash"></div>
 <div id="fade"></div>
 <div id="end">
   <h3 id="end-title">أشرقت منارة ثونيس</h3>
@@ -200,13 +314,13 @@
 
 <div id="splash">
   <h1>ثونيس الغارقة</h1>
-  <h2>جزيرتان، طوف، مدينة تحت الماء، ومنارة منطفئة</h2>
-  <p>اجمع الخشب والحجر والألياف، اتكلم مع أهل الجزيرة، اغص إلى المدينة الغارقة وخد أحجار النور، اعبر بالطوف للجزيرة التانية، وأشعل المنارة.</p>
-  <div class="keys">العصا على الشمال للحركة، والدواير على اليمين للأفعال. الزر الكبير بيعمل اللي قدامك، والصغير بيبني الطوف.</div>
+  <h2>رحلتان: وصّل البضاعة لنقراطيس، وبعدها لسايس</h2>
+  <p>لمّ الصناديق اللي بتلمع من البحر وسلّمها في الميناء. في الطريق قراصنة ووحوش، ولو المركب اتكسر الرحلة تخلص.</p>
+  <div class="keys">دوس على البحر والمركب ياخد ناحيته، أو حرّك العصا عشان تلف.</div>
   <b id="go">اضغط للبدء</b>
 </div>
 <script>
-/* ثونيس الغارقة — © جمال أيمن ٢٠٢٦ */
+/* ثونيس الغارقة — © جمال أيمن */
 (function () {
 'use strict';
 
@@ -271,7 +385,10 @@ function vnoise(x, y) {
 // islands: blobs of gaussian domes
 var ISLANDS = [
   { cx: -6, cz: 4, blobs: [[0, 0, 26, 5.2], [-15, 8, 13, 3.4], [13, -6, 14, 3.8], [4, 16, 11, 2.6]], trees: 11 },
-  { cx: 96, cz: -74, blobs: [[0, 0, 24, 4.8], [14, 9, 12, 3.2], [-12, -7, 12, 3.0], [-3, 14, 10, 2.4]], trees: 9 }
+  { cx: 96, cz: -74, blobs: [[0, 0, 24, 4.8], [14, 9, 12, 3.2], [-12, -7, 12, 3.0], [-3, 14, 10, 2.4]], trees: 9 },
+  { cx: 58, cz: 66, blobs: [[0, 0, 21, 4.4], [11, 7, 11, 2.9], [-9, -7, 10, 2.6]], trees: 6 },
+  { cx: -96, cz: -54, blobs: [[0, 0, 22, 4.6], [10, -8, 11, 2.8], [-10, 8, 10, 2.5]], trees: 6 },
+  { cx: -40, cz: -100, blobs: [[0, 0, 20, 4.2], [9, 9, 10, 2.6], [-9, -5, 10, 2.4]], trees: 5 }
 ];
 function islandH(isl, x, z) {
   var h = -3.2;
@@ -334,7 +451,15 @@ function prog(vs, fs, attrs, unis) {
 
 // ---------- mesh building ----------
 function Builder() { this.d = []; }
-Builder.prototype.v = function (p, n, c) { this.d.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2]); };
+function matOf(c) {
+  var r = c[0], g = c[1], b = c[2], lum = 0.30 * r + 0.59 * g + 0.11 * b;
+  if (g > r * 1.04 && g > b * 1.08) return 5;
+  if (Math.abs(r - g) < 0.075 && Math.abs(g - b) < 0.10 && lum < 0.78) return 3;
+  if (r >= g && g >= b) { if (lum > 0.60 && b > 0.5 * r) return 4; if (r - b > 0.10) return lum < 0.62 ? 1 : 4; return 3; }
+  if (b > r) return 4;
+  return 0;
+}
+Builder.prototype.v = function (p, n, c) { this.d.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], this.mat !== undefined ? this.mat : matOf(c)); };
 Builder.prototype.tri = function (a, b, c, col, jit) {
   var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
   var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -343,6 +468,11 @@ Builder.prototype.tri = function (a, b, c, col, jit) {
   var j = 1 + ((jit === undefined ? 1 : jit) * (hash2(a[0] * 3.7 + c[2], a[2] * 2.3 + b[1]) - 0.5));
   var col2 = [col[0] * j, col[1] * j, col[2] * j];
   this.v(a, [nx, ny, nz], col2); this.v(b, [nx, ny, nz], col2); this.v(c, [nx, ny, nz], col2);
+};
+Builder.prototype.triS = function (a, b, c, col, jit, na, nb, nc) {
+  var j = 1 + ((jit === undefined ? 1 : jit) * (hash2(a[0] * 3.7 + c[2], a[2] * 2.3 + b[1]) - 0.5));
+  var col2 = [col[0] * j, col[1] * j, col[2] * j];
+  this.v(a, na, col2); this.v(b, nb, col2); this.v(c, nc, col2);
 };
 Builder.prototype.quad = function (a, b, c, d, col, jit) { this.tri(a, b, c, col, jit); this.tri(a, c, d, col, jit); };
 Builder.prototype.box = function (cx, cy, cz, sx, sy, sz, ry, col, jit) {
@@ -377,6 +507,46 @@ Builder.prototype.cyl = function (cx, cy, cz, r0, r1, h, seg, col, jit, tilt) {
   for (var k2 = 1; k2 < seg - 1; k2++) this.tri(top[0], top[k2], top[k2 + 1], col, jit);
 };
 Builder.prototype.mesh = function () { return new Float32Array(this.d); };
+// a tapered tube through a list of sections along +z: [{z, y, r}] — for organic bodies
+Builder.prototype.loftY = function (secs, seg, col, jit, cx, cz) {
+  var prev = null, i, k, s, last = null;
+  for (i = 0; i < secs.length; i++) {
+    s = secs[i];
+    var ring = [];
+    for (k = 0; k <= seg; k++) {
+      var a = k / seg * Math.PI * 2;
+      ring.push([cx + Math.cos(a) * s.r, s.y, cz + Math.sin(a) * (s.rz || s.r)]);
+    }
+    if (prev) for (k = 1; k <= seg; k++) this.quad(prev[k - 1], ring[k - 1], ring[k], prev[k], s.col || col, jit);
+    prev = ring; last = s;
+  }
+  var top = [];
+  for (k = 0; k < seg; k++) { var a2 = k / seg * Math.PI * 2; top.push([cx + Math.cos(a2) * last.r, last.y, cz + Math.sin(a2) * (last.rz || last.r)]); }
+  for (k = 1; k < seg - 1; k++) this.tri(top[0], top[k], top[k + 1], last.col || col, jit);
+};
+Builder.prototype.loftZ = function (secs, seg, col, jit) {
+  var prev = null, i, k, s;
+  for (i = 0; i < secs.length; i++) {
+    s = secs[i];
+    var ring = [];
+    for (k = 0; k <= seg; k++) {
+      var a = k / seg * Math.PI * 2;
+      ring.push([Math.cos(a) * s.r, s.y + Math.sin(a) * s.r, s.z]);
+    }
+    if (prev) for (k = 0; k < seg; k++) this.quad(prev[k], prev[k + 1], ring[k + 1], ring[k], col, jit);
+    prev = ring;
+  }
+  var s0 = secs[0], sN = secs[secs.length - 1];
+  for (k = 0; k < seg; k++) {
+    var a1 = k / seg * Math.PI * 2, a2 = (k + 1) / seg * Math.PI * 2;
+    var p1 = [Math.cos(a1) * s0.r, s0.y + Math.sin(a1) * s0.r, s0.z];
+    var p2 = [Math.cos(a2) * s0.r, s0.y + Math.sin(a2) * s0.r, s0.z];
+    this.tri([0, s0.y, s0.z], p2, p1, col, jit);
+    var q1 = [Math.cos(a1) * sN.r, sN.y + Math.sin(a1) * sN.r, sN.z];
+    var q2 = [Math.cos(a2) * sN.r, sN.y + Math.sin(a2) * sN.r, sN.z];
+    this.tri([0, sN.y, sN.z], q1, q2, col, jit);
+  }
+};
 
 var C = {
   sandWet: [0.62, 0.60, 0.53], sand: [0.79, 0.74, 0.66], sand2: [0.73, 0.67, 0.59],
@@ -390,73 +560,134 @@ var C = {
 
 function terrainColor(h, x, z) {
   var n = vnoise(x * 0.12, z * 0.12);
+  var n2 = vnoise(x * 0.43 + 9.1, z * 0.43 - 4.7);
+  var n3 = vnoise(x * 0.034 - 3.3, z * 0.034 + 7.7);
   var c;
-  if (h < 0.05) c = C.sandWet;
-  else if (h < 3.05) c = n > 0.5 ? C.sand : C.sand2;
+  if (h < 0.05) c = mix3(C.sandWet, [0.50, 0.49, 0.43], n2 * 0.5);
+  else if (h < 3.05) {
+    c = n > 0.5 ? C.sand : C.sand2;
+    c = mix3(c, [0.93, 0.84, 0.66], smooth(0.5, 0.85, n2) * 0.65);
+    c = mix3(c, [0.62, 0.50, 0.38], smooth(0.55, 0.9, vnoise(x * 0.9, z * 0.35)) * 0.45);
+    c = mix3(c, C.sandWet, smooth(1.2, 0.05, h) * 0.5);
+  }
   else if (h < 3.62) c = mix3(C.sand, C.gLight, (h - 3.05) / 0.57);
   else if (h < 4.02) c = mix3(C.gLight, C.gMid, (h - 3.52) / 0.50);
   else c = mix3(C.gMid, C.gDark, clamp((h - 3.70) / 1.5, 0, 1));
+  if (h > 3.0) {
+    c = mix3(c, [0.52, 0.62, 0.30], smooth(0.52, 0.85, n2) * 0.70);
+    c = mix3(c, [0.10, 0.28, 0.18], smooth(0.45, 0.8, n3) * 0.60);
+    c = mix3(c, [0.70, 0.58, 0.30], smooth(0.72, 0.95, n) * 0.35);
+  }
   if (h > 1.6 && n > 0.74) c = mix3(c, C.autumn, 0.45);
   return c;
 }
 function mix3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
 
-function buildIsland(isl) {
-  var b = new Builder();
-  var R = 42, step = 1.55, N = Math.round(R * 2 / step);
-  for (var i = 0; i < N; i++) {
-    for (var j = 0; j < N; j++) {
-      var x0 = isl.cx - R + i * step, z0 = isl.cz - R + j * step;
-      var x1 = x0 + step, z1 = z0 + step;
-      var h00 = islandH(isl, x0, z0), h10 = islandH(isl, x1, z0), h11 = islandH(isl, x1, z1), h01 = islandH(isl, x0, z1);
-      if (Math.max(h00, h10, h11, h01) < -3.0) continue;
-      var a = [x0, h00, z0], bb = [x1, h10, z0], cc = [x1, h11, z1], dd = [x0, h01, z1];
-      var col1 = terrainColor((h00 + h10 + h11) / 3, x0 + step * 0.33, z0 + step * 0.66);
-      var col2 = terrainColor((h00 + h11 + h01) / 3, x0 + step * 0.66, z0 + step * 0.33);
-      b.tri(a, cc, bb, col1, 0.14); b.tri(a, dd, cc, col2, 0.14);
+function buildIsland(isl, R, step) {
+  var b = new Builder(); b.mat = 2;
+  R = R || 42; step = step || 1.55;
+  var N = Math.round(R * 2 / step), i, j, k;
+  var sx = 0.55, sy = 0.36, sz = -0.83, hl = Math.hypot(sx, sz), hx = sx / hl, hz = sz / hl, rise = sy / hl;
+  var HH = [], SS = [];
+  for (i = 0; i <= N; i++) { HH[i] = []; SS[i] = []; for (j = 0; j <= N; j++) HH[i][j] = islandH(isl, isl.cx - R + i * step, isl.cz - R + j * step); }
+  for (i = 0; i <= N; i++) for (j = 0; j <= N; j++) {
+    var h0 = HH[i][j], x0 = isl.cx - R + i * step, z0 = isl.cz - R + j * step, occ = 0;
+    if (h0 > -0.4) for (k = 1; k <= 9; k++) {
+      var dd = k * 1.7, hs = islandH(isl, x0 + hx * dd, z0 + hz * dd);
+      var ex = hs - (h0 + dd * rise) - 0.05;
+      if (ex > 0) occ = Math.max(occ, Math.min(1, ex / 0.9));
+    }
+    SS[i][j] = 1 - 0.50 * occ;
+  }
+  var NN = [];
+  for (i = 0; i <= N; i++) {
+    NN[i] = [];
+    for (j = 0; j <= N; j++) {
+      var i0 = i > 0 ? i - 1 : 0, i1 = i < N ? i + 1 : N, j0 = j > 0 ? j - 1 : 0, j1 = j < N ? j + 1 : N;
+      var ddx = (HH[i1][j] - HH[i0][j]) / Math.max(0.001, (i1 - i0) * step);
+      var ddz = (HH[i][j1] - HH[i][j0]) / Math.max(0.001, (j1 - j0) * step);
+      var nvx = -ddx, nvy = 1, nvz = -ddz, nvl = Math.hypot(nvx, nvy, nvz) || 1;
+      NN[i][j] = [nvx / nvl, nvy / nvl, nvz / nvl];
     }
   }
+  for (i = 0; i < N; i++) {
+    for (j = 0; j < N; j++) {
+      var xa = isl.cx - R + i * step, za = isl.cz - R + j * step, xb = xa + step, zb = za + step;
+      var h00 = HH[i][j], h10 = HH[i + 1][j], h11 = HH[i + 1][j + 1], h01 = HH[i][j + 1];
+      if (Math.max(h00, h10, h11, h01) < -3.0) continue;
+      var a = [xa, h00, za], bb = [xb, h10, za], cc = [xb, h11, zb], dd2 = [xa, h01, zb];
+      var c1 = terrainColor((h00 + h10 + h11) / 3, xa + step * 0.33, za + step * 0.66);
+      var c2 = terrainColor((h00 + h11 + h01) / 3, xa + step * 0.66, za + step * 0.33);
+      var s1 = (SS[i][j] + SS[i + 1][j] + SS[i + 1][j + 1]) / 3, s2 = (SS[i][j] + SS[i + 1][j + 1] + SS[i][j + 1]) / 3;
+      b.triS(a, cc, bb, [c1[0] * s1, c1[1] * s1 * 0.99, c1[2] * (s1 * 0.97 + 0.03)], 0.06, NN[i][j], NN[i + 1][j + 1], NN[i + 1][j]);
+      b.triS(a, dd2, cc, [c2[0] * s2, c2[1] * s2 * 0.99, c2[2] * (s2 * 0.97 + 0.03)], 0.06, NN[i][j], NN[i][j + 1], NN[i + 1][j + 1]);
+    }
+  }
+  b.mat = undefined;
   return b;
 }
 
 function buildTree(b, x, z, h, scale, autumn) {
-  var th = 1.9 * scale;
-  b.cyl(x, h - 0.15, z, 0.16 * scale, 0.11 * scale, th, 4, C.trunk, 0.12);
+  var th = 2.1 * scale;
+  var bark = [0.34, 0.25, 0.17];
+  b.cyl(x, h - 0.2, z, 0.30 * scale, 0.17 * scale, 0.45 * scale, 5, bark, 0.14);
+  b.cyl(x, h + 0.2 * scale, z, 0.17 * scale, 0.10 * scale, th, 5, bark, 0.12);
   var leaf = autumn ? C.autumn : (hash2(x, z) > 0.62 ? C.gLight : C.gMid);
   var leaf2 = autumn ? mix3(C.autumn, C.gDark, 0.35) : C.gDark;
-  var y = h + th - 0.2;
-  b.cyl(x, y, z, 0.95 * scale, 0.42 * scale, 1.15 * scale, 5, leaf, 0.16, 0.06);
-  b.cyl(x + 0.05, y + 0.95 * scale, z, 0.62 * scale, 0.16 * scale, 0.95 * scale, 5, mix3(leaf, leaf2, 0.4), 0.16);
+  var leaf3 = autumn ? mix3(C.autumn, [0.85, 0.72, 0.42], 0.5) : mix3(C.gLight, [0.72, 0.78, 0.40], 0.4);
+  var y = h + th - 0.1;
+  b.cyl(x, y, z, 1.05 * scale, 0.55 * scale, 0.75 * scale, 6, leaf2, 0.16);
+  b.cyl(x + 0.35 * scale, y + 0.45 * scale, z - 0.2 * scale, 0.78 * scale, 0.34 * scale, 0.80 * scale, 6, leaf, 0.16);
+  b.cyl(x - 0.30 * scale, y + 0.40 * scale, z + 0.25 * scale, 0.72 * scale, 0.30 * scale, 0.78 * scale, 6, mix3(leaf, leaf2, 0.3), 0.16);
+  b.cyl(x + 0.04, y + 1.0 * scale, z, 0.60 * scale, 0.14 * scale, 0.95 * scale, 6, leaf3, 0.16);
 }
 
 
 function buildPalm(b, x, z, h, s) {
-  var tilt = 0.13;
-  b.cyl(x, h - 0.2, z, 0.17 * s, 0.11 * s, 2.5 * s, 5, [0.47, 0.37, 0.25], 0.14, tilt);
-  var tx = x + Math.sin(tilt) * 2.5 * s, tz = z + Math.cos(tilt) * 2.5 * s, ty = h - 0.2 + 2.5 * s;
-  for (var i = 0; i < 7; i++) {
-    var a = i / 7 * 6.2832 + hash2(x, z) * 2.0, len = (1.25 + hash2(i, x) * 0.55) * s, w = 0.15 * s;
-    var tip = [tx + Math.cos(a) * len, ty - 0.5 * s, tz + Math.sin(a) * len];
-    var p1 = [tx + Math.cos(a + 1.4) * 0.1, ty + 0.05, tz + Math.sin(a + 1.4) * 0.1];
-    var p2 = [tx + Math.cos(a - 1.4) * 0.1, ty + 0.05, tz + Math.sin(a - 1.4) * 0.1];
-    var col = i % 2 ? C.gLight : C.gMid;
-    b.tri(p1, p2, tip, col, 0.18);
-    b.tri(p2, p1, tip, col, 0.18);
+  var bark = [0.47, 0.37, 0.25], ring = [0.36, 0.28, 0.19];
+  var ang = hash2(x, z) * 6.2832, lean = 0.09 + hash2(z, x) * 0.07;
+  var segs = 4, px = x, pz = z, py = h - 0.2, sl = 0.68 * s;
+  for (var q = 0; q < segs; q++) {
+    var t = q / segs, bend = lean * (0.5 + t * 1.1);
+    var dx = Math.cos(ang) * Math.sin(bend) * sl, dz = Math.sin(ang) * Math.sin(bend) * sl, dy = Math.cos(bend) * sl;
+    var r0 = (0.25 - q * 0.024) * s, r1 = (0.22 - q * 0.024) * s;
+    b.cyl(px, py, pz, r0, r1, sl * 1.02, 6, q % 2 ? bark : mix3(bark, ring, 0.35), 0.14, 0);
+    if (q > 0) b.cyl(px, py - 0.02, pz, r0 * 1.14, r0 * 1.10, 0.07 * s, 6, ring, 0.10);
+    px += dx; pz += dz; py += dy;
+  }
+  var tx = px, tz = pz, ty = py;
+  b.cyl(tx, ty - 0.06 * s, tz, 0.26 * s, 0.12 * s, 0.22 * s, 6, [0.40, 0.30, 0.20], 0.1);
+  b.cyl(tx + 0.12 * s, ty - 0.28 * s, tz, 0.11 * s, 0.09 * s, 0.17 * s, 5, [0.30, 0.20, 0.12], 0.08);
+  b.cyl(tx - 0.10 * s, ty - 0.24 * s, tz + 0.08 * s, 0.10 * s, 0.08 * s, 0.17 * s, 5, [0.33, 0.22, 0.13], 0.08);
+  for (var i = 0; i < 9; i++) {
+    var a = i / 9 * 6.2832 + hash2(x, z) * 2.0, len = (1.55 + hash2(i, x) * 0.6) * s, w = 0.24 * s;
+    var ca = Math.cos(a), sa = Math.sin(a);
+    var base = [tx, ty + 0.08 * s, tz];
+    var mid = [tx + ca * len * 0.55, ty + 0.34 * s + (i % 2) * 0.1 * s, tz + sa * len * 0.55];
+    var tip = [tx + ca * len, ty - 0.55 * s - (i % 3) * 0.08 * s, tz + sa * len];
+    var col = i % 2 ? C.gLight : C.gMid, col2 = mix3(col, C.gDark, 0.35);
+    var lx = -sa * w, lz = ca * w;
+    var m1 = [mid[0] + lx, mid[1] - 0.06 * s, mid[2] + lz], m2 = [mid[0] - lx, mid[1] - 0.06 * s, mid[2] - lz];
+    b.tri(base, m1, m2, col, 0.18); b.tri(base, m2, m1, col2, 0.18);
+    b.tri(m1, tip, m2, col, 0.18); b.tri(m1, m2, tip, col2, 0.18);
   }
 }
 
 function buildRock(b, x, z, h, s) {
-  var col = C.rock;
-  var top = [x, h + 0.62 * s, z], bot = [x, h - 0.15 * s, z];
-  var ring = [];
-  for (var i = 0; i < 5; i++) {
-    var a = i / 5 * Math.PI * 2 + hash2(x, i) * 0.6, r = (0.55 + hash2(z, i) * 0.3) * s;
-    ring.push([x + Math.cos(a) * r, h + (0.06 + hash2(i, x) * 0.2) * s, z + Math.sin(a) * r]);
+  var col = C.rock, dk = mix3(col, C.gDark, 0.35), lt = mix3(col, [0.82, 0.78, 0.68], 0.35);
+  var n = 6, ring = [], ring2 = [], i, k;
+  for (i = 0; i < n; i++) {
+    var a = i / n * Math.PI * 2 + hash2(x, i) * 0.5, r = (0.60 + hash2(z, i) * 0.32) * s;
+    ring.push([x + Math.cos(a) * r, h + (0.02 + hash2(i, x) * 0.16) * s, z + Math.sin(a) * r]);
+    ring2.push([x + Math.cos(a + 0.2) * r * 0.62, h + (0.36 + hash2(i, z) * 0.14) * s, z + Math.sin(a + 0.2) * r * 0.62]);
   }
-  for (var k = 0; k < 5; k++) {
-    var p = ring[k], q = ring[(k + 1) % 5];
-    b.tri(q, p, top, col, 0.2);
-    b.tri(p, q, bot, mix3(col, C.gDark, 0.35), 0.2);
+  var top = [x + 0.06 * s, h + 0.70 * s, z - 0.04 * s], bot = [x, h - 0.15 * s, z];
+  for (k = 0; k < n; k++) {
+    var p = ring[k], q = ring[(k + 1) % n], p2 = ring2[k], q2 = ring2[(k + 1) % n];
+    b.tri(q, p, q2, k % 2 ? col : mix3(col, dk, 0.25), 0.2);
+    b.tri(p, p2, q2, k % 2 ? mix3(col, dk, 0.25) : col, 0.2);
+    b.tri(q2, p2, top, lt, 0.2);
+    b.tri(p, q, bot, dk, 0.2);
   }
 }
 
@@ -539,6 +770,58 @@ function depthTexture() {
   return { tex: t, half: half };
 }
 
+function makeDetailTex() {
+  var S = 256, d = new Uint8Array(S * S * 4), i, x, y;
+  function hsh(a, b, s) { var n = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); }
+  function pn(px, py, cx, cy, s) {
+    var fx = px / S * cx, fy = py / S * cy, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+    tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+    var x0 = ix % cx, y0 = iy % cy, x1 = (ix + 1) % cx, y1 = (iy + 1) % cy;
+    var a = hsh(x0, y0, s), b = hsh(x1, y0, s), c = hsh(x0, y1, s), e = hsh(x1, y1, s);
+    return a + (b - a) * tx + (c - a) * ty + (a - b - c + e) * tx * ty;
+  }
+  function fbm(px, py, p, s) { return pn(px, py, p, p, s) * 0.5 + pn(px, py, p * 2, p * 2, s + 1) * 0.3 + pn(px, py, p * 4, p * 4, s + 2) * 0.2; }
+  var fp = [];
+  for (i = 0; i < 64; i++) fp.push([((i % 8) + 0.15 + 0.7 * hsh(i, 1, 9)) * 32, (Math.floor(i / 8) + 0.15 + 0.7 * hsh(i, 2, 9)) * 32]);
+  for (y = 0; y < S; y++) for (x = 0; x < S; x++) {
+    var o = (y * S + x) * 4;
+    // wood: growth rings bent by noise, plus long fibres and pores
+    var ring = Math.sin(y / S * 6.2832 * 6 + fbm(x, y, 4, 3) * 6.0) * 0.5 + 0.5;
+    var fib = pn(x, y, 3, 96, 5);
+    var wood = 0.46 * ring + 0.34 * fib + 0.20 * fbm(x, y, 8, 7);
+    // sand / earth / leaf: dune ripples, patches and grain
+    var rip = Math.sin(x / S * 6.2832 * 5 + fbm(x, y, 3, 11) * 7.0) * 0.5 + 0.5;
+    var sand = 0.34 * fbm(x, y, 5, 13) + 0.26 * rip + 0.22 * pn(x, y, 64, 64, 17) + 0.18 * pn(x, y, 16, 16, 19);
+    // stone: cracked blocks (cellular edges) with weathering
+    var d1 = 1e9, d2 = 1e9, k;
+    for (k = 0; k < 64; k++) {
+      var dx = Math.abs(x - fp[k][0]), dy = Math.abs(y - fp[k][1]);
+      if (dx > S / 2) dx = S - dx; if (dy > S / 2) dy = S - dy;
+      var dd = dx * dx + dy * dy;
+      if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd;
+    }
+    var edge = Math.sqrt(d2) - Math.sqrt(d1);
+    var crack = Math.min(1, edge / 4.5);
+    var stone = 0.18 + 0.50 * crack + 0.32 * fbm(x, y, 6, 23);
+    // cloth: woven threads with slubs
+    var cloth = 0.5 + 0.20 * Math.sin(x / S * 6.2832 * 40) * Math.sin(y / S * 6.2832 * 40) + 0.22 * (pn(x, y, 4, 48, 29) - 0.5) + 0.20 * (pn(x, y, 48, 4, 31) - 0.5);
+    d[o] = Math.max(0, Math.min(255, wood * 255));
+    d[o + 1] = Math.max(0, Math.min(255, sand * 255));
+    d[o + 2] = Math.max(0, Math.min(255, stone * 255));
+    d[o + 3] = Math.max(0, Math.min(255, cloth * 255));
+  }
+  var t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  return t;
+}
+
 function sparkleTexture() {
   var S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
   var g = cv.getContext('2d');
@@ -567,13 +850,16 @@ function sparkleTexture() {
 function vbo(data) {
   var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  return { buf: b, count: data.length / 9 };
+  return { buf: b, count: data.length / 10 };
 }
 function waterGrid() {
-  var N = 132, R = 190, pos = new Float32Array((N + 1) * (N + 1) * 2);
+  var smallW = Math.min(window.innerWidth || 999, window.innerHeight || 999) < 400;
+  var N = smallW ? 48 : 88, R = 200, E = 1.42, pos = new Float32Array((N + 1) * (N + 1) * 2);
   var idx = new Uint16Array(N * N * 6), k = 0;
   for (var j = 0; j <= N; j++) for (var i = 0; i <= N; i++) {
-    pos[k++] = -R + i / N * R * 2; pos[k++] = -R + j / N * R * 2;
+    var u = i / N * 2 - 1, v = j / N * 2 - 1;
+    pos[k++] = (u < 0 ? -1 : 1) * Math.pow(Math.abs(u), E) * R;
+    pos[k++] = (v < 0 ? -1 : 1) * Math.pow(Math.abs(v), E) * R;
   }
   k = 0;
   for (var j2 = 0; j2 < N; j2++) for (var i2 = 0; i2 < N; i2++) {
@@ -597,19 +883,24 @@ function discMesh(seg) {
 
 // ---------- shaders ----------
 var LIT_VS = [
-'attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aCol;',
+'attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aCol; attribute float aMat;',
 'uniform mat4 uVP; uniform mat4 uModel;',
-'varying vec3 vN; varying vec3 vC; varying vec3 vW;',
+'varying vec3 vN; varying vec3 vC; varying vec3 vW; varying float vM;',
 'void main(){ vec4 w = uModel*vec4(aPos,1.0); vW = w.xyz;',
-' vN = mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNrm; vC = aCol;',
+' vN = mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNrm; vC = aCol; vM = aMat;',
 ' gl_Position = uVP*w; }'].join('\n');
 
 var LIT_FS = [
+'#ifdef GL_FRAGMENT_PRECISION_HIGH',
+'precision highp float;',
+'#else',
 'precision mediump float;',
-'varying vec3 vN; varying vec3 vC; varying vec3 vW;',
+'#endif',
+'varying vec3 vN; varying vec3 vC; varying vec3 vW; varying float vM;',
 'uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uSky; uniform vec3 uGnd;',
 'uniform vec3 uFog; uniform vec2 uFogR; uniform vec3 uCam;',
-'uniform sampler2D uDepth; uniform float uDepthHalf; uniform float uTime; uniform float uCaustic;',
+'uniform sampler2D uDepth; uniform sampler2D uTex; uniform float uDepthHalf; uniform float uTime; uniform float uCaustic;',
+'vec3 aces(vec3 c){ float l = max(dot(c, vec3(0.30,0.59,0.11)), 0.0001); float x = l*1.00; float t = clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); return clamp(c*(t/l), 0.0, 1.0); }',
 'float caustic(vec2 p, float t){',
 ' vec2 q = p*0.5 + vec2(t*0.06, -t*0.05);',
 ' float a = sin(q.x*1.9 + sin(q.y*2.3 + t*0.7));',
@@ -617,30 +908,45 @@ var LIT_FS = [
 ' return pow(1.0 - clamp(abs(a+b)*0.5, 0.0, 1.0), 3.0); }',
 'void main(){',
 ' vec3 N = normalize(vN);',
+' float dist = length(uCam - vW);',
+' vec3 base = vC;',
+' if (vM > 0.5 && dist < 46.0) {',
+'  vec3 an = abs(N);',
+'  vec2 uv = an.y > 0.6 ? vW.xz : (an.x > an.z ? vW.zy : vW.xy);',
+'  float sc = vM < 1.5 ? 0.62 : (vM < 2.5 ? 0.46 : (vM < 3.5 ? 0.42 : (vM < 4.5 ? 1.15 : 0.85)));',
+'  vec4 tx = texture2D(uTex, uv*sc);',
+'  float dd = vM < 1.5 ? tx.r : (vM < 2.5 ? tx.g : (vM < 3.5 ? tx.b : (vM < 4.5 ? tx.a : tx.g)));',
+'  float amp = vM < 1.5 ? 1.15 : (vM < 2.5 ? 0.55 : (vM < 3.5 ? 1.05 : (vM < 4.5 ? 0.7 : 0.8)));',
+'  amp *= 1.0 - smoothstep(22.0, 46.0, dist);',
+'  base *= 1.0 + amp*(dd - 0.5)*1.5;',
+' }',
 ' float ndl = max(dot(N,uSun),0.0);',
+' float wrap = clamp((dot(N,uSun)+0.35)/1.35, 0.0, 1.0);',
 ' vec3 amb = mix(uGnd, uSky, 0.5+0.5*N.y);',
-' vec3 col = vC*(amb*1.02 + uSunCol*ndl*1.06);',
-' vec3 V = normalize(uCam - vW);',
-' col += uSunCol*pow(1.0-max(dot(N,V),0.0), 4.0)*0.10;',
+' vec3 col = base*(amb*0.92 + uSunCol*(ndl*0.95 + wrap*0.30));',
+' vec3 V = (uCam - vW)/max(dist, 0.001);',
+' float rimv = 1.0-max(dot(N,V),0.0); rimv *= rimv; col += uSunCol*rimv*rimv*0.10;',
+' col *= 0.80 + 0.20*smoothstep(-0.4, 2.4, vW.y);',
+' col += vec3(0.30,0.22,0.12)*max(dot(N,-uSun),0.0)*0.06;',
 ' if (uCaustic > 0.5 && vW.y < 0.6) {',
 '  float d = texture2D(uDepth, vW.xz/uDepthHalf*0.5+0.5).r;',
 '  float shallow = 1.0 - smoothstep(0.04, 0.22, d);',
 '  col += vec3(0.42,0.56,0.52)*caustic(vW.xz*2.2, uTime)*shallow*0.16;',
 '  col *= mix(1.0, 0.72, smoothstep(0.0, 0.35, d));',
 ' }',
-' float dist = length(uCam - vW);',
 ' col = mix(col, uFog, smoothstep(uFogR.x, uFogR.y, dist));',
-' gl_FragColor = vec4(col, 1.0); }'].join('\n');
+' vec3 tm = aces(col); float lm = dot(tm, vec3(0.30,0.59,0.11)); tm = mix(vec3(lm), tm, 1.16);',
+' gl_FragColor = vec4(tm, 1.0); }'].join('\n');
 
 var WATER_VS = [
 'attribute vec2 aPos;',
-'uniform mat4 uVP; uniform mediump float uTime;',
+'uniform mat4 uVP; uniform mediump float uTime; uniform vec2 uOff;',
 'varying vec3 vW; varying vec2 vXZ;',
 'void main(){',
-' float t = uTime; vec2 p = aPos;',
+' float t = uTime; vec2 p = aPos + uOff;',
 ' float h = 0.14*sin(p.x*0.40 + t*0.85) + 0.10*sin(p.y*0.53 - t*0.72)',
 '  + 0.065*sin((p.x+p.y)*0.92 + t*1.25) + 0.035*sin(p.x*1.6 - p.y*1.15 + t*1.8);',
-' h *= 1.0 + smoothstep(30.0, 150.0, length(p))*1.3;',
+' h *= 1.0 + smoothstep(40.0, 160.0, length(aPos))*0.35;',
 ' vW = vec3(p.x, h, p.y); vXZ = p;',
 ' gl_Position = uVP*vec4(vW, 1.0); }'].join('\n');
 
@@ -650,50 +956,69 @@ var WATER_FS = [
 'uniform sampler2D uDepth; uniform sampler2D uSpark;',
 'uniform vec3 uCam; uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uFog;',
 'uniform vec3 uShallowA; uniform vec3 uShallowB; uniform vec3 uDeepA; uniform vec3 uDeepB;',
-'uniform vec2 uFogR; uniform float uTime; uniform float uDepthHalf; uniform float uGlit;',
+'uniform vec2 uFogR; uniform float uTime; uniform float uDepthHalf; uniform float uGlit; uniform float uLow; uniform vec2 uBoat; uniform vec2 uBDir; uniform float uWake;',
+'vec3 aces(vec3 c){ float l = max(dot(c, vec3(0.30,0.59,0.11)), 0.0001); float x = l*1.05; float t = clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); return clamp(c*(t/l), 0.0, 1.0); }',
 'void main(){',
 ' float t = uTime;',
 ' float d = texture2D(uDepth, vXZ/uDepthHalf*0.5+0.5).r;',
 ' vec2 g = vec2(0.14*0.40*cos(vXZ.x*0.40+t*0.85) + 0.065*0.92*cos((vXZ.x+vXZ.y)*0.92+t*1.25),',
 '               0.10*0.53*cos(vXZ.y*0.53-t*0.72) + 0.065*0.92*cos((vXZ.x+vXZ.y)*0.92+t*1.25));',
-' g += vec2(cos(vXZ.x*2.6+t*2.0), sin(vXZ.y*2.9-t*1.6))*0.030;',
+' if (uLow < 0.5) g += vec2(cos(vXZ.x*2.6+t*2.0), sin(vXZ.y*2.9-t*1.6))*0.030;',
 ' vec3 N = normalize(vec3(-g.x, 1.0, -g.y));',
 ' vec3 col = mix(uShallowA, uShallowB, smoothstep(0.01, 0.16, d));',
 ' col = mix(col, uDeepA, smoothstep(0.12, 0.42, d));',
 ' col = mix(col, uDeepB, smoothstep(0.40, 0.95, d));',
 ' float shallow = 1.0 - smoothstep(0.03, 0.20, d);',
 ' float wob = 0.5 + 0.5*sin(vXZ.x*0.8 + vXZ.y*0.62 + t*1.5);',
-' float wob2 = 0.5 + 0.5*sin(vXZ.x*1.9 - vXZ.y*1.4 - t*2.1);',
 ' float shore = 1.0 - smoothstep(0.006, 0.038, d);',
-' float foam = shore*(0.55 + 0.45*wob) + smoothstep(0.040,0.055,d)*(1.0-smoothstep(0.055,0.080,d))*(0.28+0.30*wob2);',
+' float foam = shore*(0.55 + 0.45*wob) + smoothstep(0.040,0.055,d)*(1.0-smoothstep(0.055,0.080,d))*(0.30+0.30*wob);',
 ' foam = clamp(foam, 0.0, 1.0);',
+' if (uWake > 0.01) {',
+'  vec2 bp = vXZ - uBoat; vec2 pr = vec2(-uBDir.y, uBDir.x);',
+'  float along = dot(bp, uBDir); float across = abs(dot(bp, pr)); float back = -along;',
+'  float L = 22.0 + 46.0*uWake;',
+'  float brk = 0.55 + 0.45*sin(vXZ.x*2.7 + vXZ.y*2.3 + t*2.6);',
+'  float ring = 1.0 - smoothstep(1.5, 3.5, length(bp));',
+'  float wid = 1.7 + 0.10*max(back, 0.0);',
+'  float trail = (1.0 - smoothstep(wid*0.20, wid, across)) * (1.0 - smoothstep(0.0, L, back)) * step(0.0, back);',
+'  float arm = abs(across - (1.9 + 0.34*max(back, 0.0)));',
+'  float arms = (1.0 - smoothstep(0.10, 0.95, arm)) * (1.0 - smoothstep(0.0, L*0.62, back)) * step(0.0, back);',
+'  float wf = (ring*0.95 + trail*0.62 + arms*0.55) * (0.55 + 0.45*brk) * smoothstep(0.0, 0.10, uWake);',
+'  foam = clamp(foam + wf, 0.0, 1.0);',
+' }',
 ' vec3 V = normalize(uCam - vW);',
 ' vec3 R = reflect(-V, N);',
-' float spec = pow(max(dot(R, uSun), 0.0), 26.0);',
-' float lobe = pow(max(dot(R, uSun), 0.0), 5.0);',
+' float sdot = max(dot(R, uSun), 0.0);',
+' float s2 = sdot*sdot; float s4 = s2*s2; float s8 = s4*s4;',
+' float spec = s8*s8*s8*s2; float lobe = s4*sdot;',
 ' vec2 sd = normalize(uSun.xz);',
 ' vec2 rel = vXZ - uCam.xz;',
 ' float along = dot(rel, sd);',
 ' float across = abs(dot(rel, vec2(-sd.y, sd.x)));',
-' float path = smoothstep(-2.0, 6.0, along) * exp(-across*across/(6.0 + max(along,0.0)*max(along,0.0)*0.030));',
-' float s1 = texture2D(uSpark, vXZ*0.150 + vec2(t*0.026, t*0.011)).r;',
-' float s2 = texture2D(uSpark, vXZ*0.070 - vec2(t*0.013, t*0.018)).r;',
-' float spark = smoothstep(0.30, 1.0, max(s1, s2*0.85));',
+' float aq = across*across/(6.0 + max(along,0.0)*max(along,0.0)*0.030);',
+' float path = smoothstep(-2.0, 6.0, along) / (1.0 + aq + aq*aq*0.55);',
+' float spark;',
+' if (uLow > 0.5) { spark = 0.40 + 0.60*sin(vXZ.x*2.7 + vXZ.y*2.3 + t*1.9); }',
+' else { spark = smoothstep(0.34, 1.0, texture2D(uSpark, vXZ*0.150 + vec2(t*0.026, t*0.011)).r); }',
 ' float tw = 0.45 + 0.55*sin(t*6.0 + vXZ.x*4.0 + vXZ.y*3.0);',
 ' float glit = (path*7.0 + lobe*0.12) * spark * tw + spec*0.55*spark;',
 ' col += vec3(1.0, 0.94, 0.82)*glit*uGlit;',
 ' col += uSunCol*path*(0.40 + 0.15*wob)*uGlit;',
 ' col += uSunCol*spec*0.55;',
-' float fres = pow(1.0 - max(dot(normalize(uCam-vW), N), 0.0), 4.0);',
-' col = mix(col, vec3(0.07, 0.19, 0.22), fres*0.30);',
+' float fv = 1.0 - max(dot(V, N), 0.0); fv *= fv; float fres = fv*fv;',
+' vec3 skyc = mix(vec3(0.97,0.63,0.36), vec3(0.07,0.24,0.38), smoothstep(0.0,0.42,max(R.y,0.0)));',
+' skyc += uSunCol*s8*s2*0.45;',
+' col = mix(col, skyc, clamp(fres*0.85 + 0.05, 0.0, 0.9));',
+' col += vec3(0.06,0.13,0.12)*smoothstep(0.035, 0.115, length(g))*(1.0-foam);',
+' float hv = 1.0-max(V.y,0.0); float h2 = hv*hv; col = mix(col, vec3(0.80,0.58,0.40), h2*h2*hv*0.10);',
 ' col += vec3(0.05,0.11,0.12)*shallow*(0.5+0.5*sin(vXZ.x*0.6+t*0.8));',
-' col = mix(col, vec3(0.90,0.94,0.92), foam*0.78);',
+' col = mix(col, vec3(0.92,0.95,0.93), foam*0.66);',
 ' float alpha = mix(0.40, 0.90, smoothstep(0.02, 0.55, d));',
 ' alpha = max(alpha, foam*0.85);',
 ' float dist = length(uCam - vW);',
 ' vec3 fc = mix(col, uFog, smoothstep(uFogR.x, uFogR.y, dist));',
 ' alpha = mix(alpha, 1.0, smoothstep(uFogR.x*0.9, uFogR.y*1.05, dist));',
-' gl_FragColor = vec4(fc, alpha); }'].join('\n');
+' gl_FragColor = vec4(aces(fc), alpha); }'].join('\n');
 
 var SKY_VS = [
 'attribute vec2 aPos; varying vec2 vNdc;',
@@ -705,11 +1030,12 @@ var SKY_FS = [
 'uniform mat4 uInvVP; uniform vec3 uCam; uniform vec3 uSun;',
 'uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uHaze; uniform vec3 uSunCol;',
 'uniform float uTime;',
+'vec3 aces(vec3 c){ float l = max(dot(c, vec3(0.30,0.59,0.11)), 0.0001); float x = l*0.95; float t = clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); return clamp(c*(t/l), 0.0, 1.0); }',
 'float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }',
 'float vn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);',
 ' float a=h21(i), b=h21(i+vec2(1.0,0.0)), c=h21(i+vec2(0.0,1.0)), d=h21(i+vec2(1.0,1.0));',
 ' return mix(mix(a,b,u.x), mix(c,d,u.x), u.y); }',
-'float fbm3(vec2 p){ float s=0.0, a=0.55; s+=a*vn(p); p*=2.07; a*=0.5; s+=a*vn(p); p*=2.03; a*=0.5; s+=a*vn(p); return s; }',
+'float fbm3(vec2 p){ float s=0.0; s+=0.58*vn(p); p*=2.07; s+=0.42*vn(p); return s; }',
 'void main(){',
 ' vec4 p = uInvVP*vec4(vNdc, 1.0, 1.0);',
 ' vec3 dir = normalize(p.xyz/p.w - uCam);',
@@ -717,21 +1043,31 @@ var SKY_FS = [
 ' vec3 col = mix(uHorizon, uZenith, smoothstep(0.0, 0.19, y));',
 ' col = mix(uHaze, col, smoothstep(-0.015, 0.055, y));',
 ' float sd = max(dot(dir, uSun), 0.0);',
+' float az = 0.0;',
+' if (y < 0.10) {',
+' az = atan(dir.x, dir.z);',
+' float r1 = 0.020 + 0.045*vn(vec2(az*3.1, 1.7)) + 0.020*vn(vec2(az*9.0, 4.2));',
+' float r2 = 0.012 + 0.028*vn(vec2(az*4.3, 8.1));',
+' col = mix(col, mix(uHaze, vec3(0.42,0.36,0.48), 0.55), (1.0 - smoothstep(r2-0.004, r2, y))*step(-0.02, y)*0.45);',
+' col = mix(col, vec3(0.30,0.26,0.40), (1.0 - smoothstep(r1-0.004, r1, y))*step(-0.02, y)*0.40*smoothstep(0.0, 0.01, r1-y));',
+' }',
 ' float band = smoothstep(0.004, 0.03, y) * (1.0 - smoothstep(0.22, 0.55, y));',
 ' if (band > 0.004) {',
 '  vec2 q = dir.xz / max(y + 0.05, 0.02);',
 '  float n = fbm3(q * 0.85 + vec2(uTime * 0.006, uTime * 0.002));',
-'  float cl = smoothstep(0.55, 0.78, n) * band;',
+'  float cl = smoothstep(0.46, 0.72, n) * band;',
 '  float under = smoothstep(0.30, 0.62, n);',
 '  vec3 lit = mix(vec3(0.82, 0.80, 0.77), uSunCol * 1.35, 0.30 + 0.70 * sd);',
 '  vec3 shade = vec3(0.31, 0.36, 0.40);',
 '  vec3 cloudCol = mix(shade, lit, under);',
 '  col = mix(col, cloudCol, cl * 0.92);',
 ' }',
-' col += uSunCol*pow(sd, 9.0)*0.26;',
-' col += uSunCol*pow(sd, 200.0)*0.9;',
+' float q2 = sd*sd; float q4 = q2*q2; float q8 = q4*q4;',
+' col += uSunCol*q2*sd*0.07;',
+' col += uSunCol*q8*sd*0.40;',
+' col += uSunCol*smoothstep(0.9986, 0.9994, sd)*0.9;',
 ' col += uSunCol*smoothstep(0.99975, 0.99990, sd)*1.2;',
-' gl_FragColor = vec4(col, 1.0); }'].join('\n');
+' gl_FragColor = vec4(aces(col), 1.0); }'].join('\n');
 
 var SHADOW_VS = [
 'attribute vec3 aPos; uniform mat4 uVP; uniform mat4 uModel; varying float vR;',
@@ -740,10 +1076,10 @@ var SHADOW_FS = [
 'precision mediump float; varying float vR; uniform float uAlpha;',
 'void main(){ float a = uAlpha*(1.0 - smoothstep(0.30, 1.0, vR)); gl_FragColor = vec4(0.02,0.10,0.11, a); }'].join('\n');
 
-var litP = prog(LIT_VS, LIT_FS, ['aPos', 'aNrm', 'aCol'],
-  ['uVP', 'uModel', 'uSun', 'uSunCol', 'uSky', 'uGnd', 'uFog', 'uFogR', 'uCam', 'uDepth', 'uDepthHalf', 'uTime', 'uCaustic']);
+var litP = prog(LIT_VS, LIT_FS, ['aPos', 'aNrm', 'aCol', 'aMat'],
+  ['uTex', 'uVP', 'uModel', 'uSun', 'uSunCol', 'uSky', 'uGnd', 'uFog', 'uFogR', 'uCam', 'uDepth', 'uDepthHalf', 'uTime', 'uCaustic']);
 var waterP = prog(WATER_VS, WATER_FS, ['aPos'],
-  ['uVP', 'uCam', 'uSun', 'uSunCol', 'uFog', 'uShallowA', 'uShallowB', 'uDeepA', 'uDeepB', 'uFogR', 'uTime', 'uDepth', 'uDepthHalf', 'uSpark', 'uGlit']);
+  ['uVP', 'uCam', 'uSun', 'uSunCol', 'uFog', 'uShallowA', 'uShallowB', 'uDeepA', 'uDeepB', 'uFogR', 'uTime', 'uDepth', 'uDepthHalf', 'uSpark', 'uGlit', 'uOff', 'uLow', 'uBoat', 'uBDir', 'uWake']);
 var skyP = prog(SKY_VS, SKY_FS, ['aPos'], ['uInvVP', 'uCam', 'uSun', 'uZenith', 'uHorizon', 'uHaze', 'uSunCol', 'uTime']);
 var shadowP = prog(SHADOW_VS, SHADOW_FS, ['aPos'], ['uVP', 'uModel', 'uAlpha']);
 
@@ -892,11 +1228,45 @@ for (var i = 0; i < ruinSpots.length; i++) {
 var wp = pathPoint(0.9, 6);
 buildWreck(staticB, wp[0], groundH(wp[0], wp[1]), wp[1], 0.8, 1.0);
 
+// v6: shore detail — grass tufts and pebbles, merged into the static mesh
+function buildTuft(b, x, z, h, sc) {
+  for (var i = 0; i < 3; i++) {
+    var a = hash2(x + i, z) * 6.2832, w = 0.028 * sc, hh = (0.16 + hash2(i, z) * 0.22) * sc;
+    var bx = x + Math.cos(a) * 0.11 * sc, bz = z + Math.sin(a) * 0.11 * sc;
+    var tip = [bx + Math.cos(a) * 0.10 * sc, h + hh, bz + Math.sin(a) * 0.10 * sc];
+    var p1 = [bx - Math.sin(a) * w, h, bz + Math.cos(a) * w];
+    var p2 = [bx + Math.sin(a) * w, h, bz - Math.cos(a) * w];
+    var col = mix3(C.gLight, C.gMid, hash2(x, z + i));
+    b.tri(p1, p2, tip, col, 0.15);
+    b.tri(p2, p1, tip, col, 0.15);
+  }
+}
+(function () {
+  for (var i = 0; i < 2; i++) {
+    var isl = ISLANDS[i];
+    var tufts = place(isl, 110, 1.4, 4.4, 1.6);
+    for (var k = 0; k < tufts.length; k++) {
+      buildTuft(staticB, tufts[k][0], tufts[k][1], tufts[k][2], 0.7 + hash2(tufts[k][0], tufts[k][1]) * 0.45);
+    }
+    var peb = place(isl, 18, 0.35, 1.1, 3.2);
+    for (var q = 0; q < peb.length; q++) {
+      buildRock(staticB, peb[q][0], peb[q][1], peb[q][2], 0.13 + hash2(peb[q][0], peb[q][1]) * 0.10);
+    }
+  }
+})();
+
 // island meshes
-var m1 = buildIsland(ISLANDS[0]).mesh();
-var m2 = buildIsland(ISLANDS[1]).mesh();
-var mAll = new Float32Array(staticB.d.length + m1.length + m2.length);
-mAll.set(staticB.d, 0); mAll.set(m1, staticB.d.length); mAll.set(m2, staticB.d.length + m1.length);
+var islMeshes = [];
+for (var im = 0; im < ISLANDS.length; im++) {
+  var islCoarse = Math.min(window.innerWidth || 999, window.innerHeight || 999) < 400;
+  islMeshes.push(im < 2 ? buildIsland(ISLANDS[im], 42, islCoarse ? 2.75 : 1.90).mesh() : buildIsland(ISLANDS[im], 30, islCoarse ? 2.95 : 2.1).mesh());
+}
+var islTotal = staticB.d.length, im2;
+for (im2 = 0; im2 < islMeshes.length; im2++) islTotal += islMeshes[im2].length;
+var mAll = new Float32Array(islTotal);
+mAll.set(staticB.d, 0);
+var islOff = staticB.d.length;
+for (im2 = 0; im2 < islMeshes.length; im2++) { mAll.set(islMeshes[im2], islOff); islOff += islMeshes[im2].length; }
 var staticVBO = vbo(mAll);
 
 // deep sea floor
@@ -907,21 +1277,73 @@ var floorVBO = vbo(floorB.mesh());
 // ---------- actors ----------
 function characterMesh() {
   var b = new Builder();
-  b.cyl(0, 0.52, 0, 0.34, 0.25, 0.80, 6, [0.91, 0.89, 0.81], 0.10);   // galabeya
-  b.cyl(0, 0.94, 0, 0.31, 0.30, 0.12, 6, [0.15, 0.29, 0.30], 0.06);   // sash
-  b.box(0, 1.30, 0, 0.42, 0.15, 0.26, 0.0, [0.89, 0.86, 0.77], 0.05); // shoulders
-  b.box(0, 1.44, 0, 0.23, 0.25, 0.23, 0.0, C.skin, 0.06);             // head
-  b.box(0, 1.66, -0.01, 0.29, 0.09, 0.29, 0.0, [0.93, 0.90, 0.80], 0.05); // head cloth
+  var robe = [0.92, 0.89, 0.81], robe2 = [0.82, 0.78, 0.68], trim = [0.60, 0.50, 0.34];
+  var skin2 = mix3(C.skin, [0.30, 0.18, 0.12], 0.35), teal = [0.14, 0.31, 0.33], lea = [0.42, 0.28, 0.17];
+  // jellabiya lofted from hem to collar: a flared skirt, a waist, a broad chest
+  b.loftY([
+    { y: 0.03, r: 0.45, rz: 0.38, col: robe2 }, { y: 0.14, r: 0.43, rz: 0.36, col: robe2 }, { y: 0.34, r: 0.385, rz: 0.325, col: robe },
+    { y: 0.60, r: 0.325, rz: 0.275, col: robe }, { y: 0.80, r: 0.288, rz: 0.245, col: robe }, { y: 0.96, r: 0.305, rz: 0.255, col: robe },
+    { y: 1.14, r: 0.335, rz: 0.235, col: robe }, { y: 1.28, r: 0.315, rz: 0.200, col: robe }, { y: 1.35, r: 0.150, rz: 0.140, col: robe2 }
+  ], 12, robe, 0.07, 0, 0);
+  // placket, buttons, hem embroidery
+  b.box(0, 0.10, 0.262, 0.06, 1.05, 0.045, 0, trim, 0.05);
+  for (var i = 0; i < 5; i++) b.box(0, 0.20 + i * 0.19, 0.292, 0.036, 0.036, 0.02, 0, [0.78, 0.66, 0.40], 0.03);
+  b.loftY([{ y: 0.05, r: 0.456, rz: 0.386 }, { y: 0.11, r: 0.446, rz: 0.376 }], 12, trim, 0.05, 0, 0);
+  // sash with a knot and two tails
+  b.loftY([{ y: 0.72, r: 0.30, rz: 0.26 }, { y: 0.86, r: 0.296, rz: 0.252 }], 12, teal, 0.04, 0, 0);
+  b.box(0.06, 0.56, 0.252, 0.10, 0.28, 0.05, 0.14, teal, 0.04);
+  b.box(-0.02, 0.60, 0.256, 0.09, 0.24, 0.05, -0.12, mix3(teal, [0.05, 0.12, 0.14], 0.3), 0.04);
+  b.box(0.0, 0.76, 0.262, 0.14, 0.12, 0.07, 0, mix3(teal, [0.9, 0.9, 0.8], 0.12), 0.04);
+  // shawl and cross strap with a satchel
+  b.loftY([{ y: 1.20, r: 0.355, rz: 0.245 }, { y: 1.31, r: 0.335, rz: 0.215 }, { y: 1.37, r: 0.19, rz: 0.15 }], 12, [0.95, 0.92, 0.84], 0.04, 0, -0.012);
+  b.quad([0.19, 1.30, 0.17], [0.12, 1.32, 0.17], [-0.24, 0.58, 0.24], [-0.17, 0.56, 0.24], lea, 0.05);
+  b.quad([-0.17, 0.56, -0.12], [-0.24, 0.58, -0.12], [0.12, 1.32, -0.13], [0.19, 1.30, -0.13], lea, 0.05);
+  b.box(-0.34, 0.44, 0.0, 0.11, 0.28, 0.26, 0, lea, 0.07);
+  b.box(-0.40, 0.62, 0.0, 0.03, 0.12, 0.22, 0, mix3(lea, [0.2, 0.12, 0.07], 0.4), 0.05);
+  b.box(-0.405, 0.60, 0.0, 0.02, 0.035, 0.045, 0, [0.82, 0.70, 0.40], 0.03);
+  // neck and head: a lofted skull with a brow, cheeks and a chin
+  b.loftY([{ y: 1.33, r: 0.085 }, { y: 1.42, r: 0.080 }], 8, skin2, 0.04, 0, 0);
+  b.loftY([
+    { y: 1.38, r: 0.100, rz: 0.105 }, { y: 1.45, r: 0.150, rz: 0.158 }, { y: 1.54, r: 0.172, rz: 0.180 },
+    { y: 1.64, r: 0.172, rz: 0.178 }, { y: 1.73, r: 0.150, rz: 0.152 }, { y: 1.80, r: 0.085, rz: 0.088 }
+  ], 12, C.skin, 0.05, 0, 0.004);
+  b.box(0, 1.52, 0.178, 0.052, 0.085, 0.07, 0, skin2, 0.03);
+  b.box(0.068, 1.615, 0.165, 0.052, 0.036, 0.04, 0, [0.96, 0.94, 0.88], 0.02);
+  b.box(-0.068, 1.615, 0.165, 0.052, 0.036, 0.04, 0, [0.96, 0.94, 0.88], 0.02);
+  b.box(0.070, 1.620, 0.180, 0.026, 0.028, 0.02, 0, [0.08, 0.07, 0.06], 0.02);
+  b.box(-0.070, 1.620, 0.180, 0.026, 0.028, 0.02, 0, [0.08, 0.07, 0.06], 0.02);
+  b.box(0.072, 1.665, 0.168, 0.075, 0.022, 0.04, 0.12, [0.14, 0.11, 0.09], 0.02);
+  b.box(-0.072, 1.665, 0.168, 0.075, 0.022, 0.04, -0.12, [0.14, 0.11, 0.09], 0.02);
+  b.box(0.178, 1.58, 0.0, 0.03, 0.09, 0.06, 0, C.skin, 0.03);
+  b.box(-0.178, 1.58, 0.0, 0.03, 0.09, 0.06, 0, C.skin, 0.03);
+  // trimmed beard and moustache
+  b.loftY([{ y: 1.36, r: 0.085, rz: 0.07 }, { y: 1.43, r: 0.145, rz: 0.12 }, { y: 1.50, r: 0.155, rz: 0.10 }], 8, [0.14, 0.11, 0.09], 0.04, 0, 0.085);
+  b.box(0, 1.555, 0.183, 0.13, 0.026, 0.04, 0, [0.15, 0.12, 0.10], 0.03);
+  // turban: wrapped bands that step in towards a soft crown, with the tail down the back
+  var tw = [0.96, 0.93, 0.85], tw2 = [0.88, 0.84, 0.74];
+  b.loftY([
+    { y: 1.70, r: 0.176, rz: 0.182, col: tw }, { y: 1.76, r: 0.215, rz: 0.222, col: tw2 }, { y: 1.82, r: 0.222, rz: 0.228, col: tw },
+    { y: 1.88, r: 0.205, rz: 0.210, col: tw2 }, { y: 1.94, r: 0.170, rz: 0.172, col: tw }, { y: 2.00, r: 0.108, rz: 0.110, col: tw2 }, { y: 2.04, r: 0.035, rz: 0.035, col: tw }
+  ], 12, tw, 0.05, 0, 0);
+  b.box(0.03, 1.28, -0.20, 0.10, 0.44, 0.05, 0.12, tw, 0.04);
   return vbo(b.mesh());
 }
 function legMesh() {
   var b = new Builder();
-  b.box(0, 0, 0, 0.14, 0.56, 0.16, 0.0, [0.72, 0.70, 0.62], 0.08);
+  b.box(0, 0.05, 0, 0.145, 0.50, 0.155, 0, [0.74, 0.72, 0.64], 0.08);
+  b.box(0, -0.02, 0, 0.155, 0.10, 0.165, 0, [0.66, 0.63, 0.55], 0.06);
+  b.box(0, -0.10, 0.02, 0.145, 0.045, 0.25, 0, [0.32, 0.25, 0.19], 0.05);
+  b.box(0, -0.055, 0.03, 0.135, 0.045, 0.055, 0, [0.36, 0.28, 0.21], 0.04);
   return vbo(b.mesh());
 }
 function armMesh() {
   var b = new Builder();
-  b.cyl(0, 0, 0, 0.085, 0.075, 0.56, 4, C.skin, 0.08);
+  var skin2 = mix3(C.skin, [0.32, 0.20, 0.14], 0.30);
+  b.cyl(0, -0.02, 0, 0.098, 0.092, 0.08, 6, [0.90, 0.87, 0.79], 0.05);
+  b.cyl(0, 0.02, 0, 0.083, 0.072, 0.30, 6, C.skin, 0.07);
+  b.cyl(0, 0.30, 0, 0.074, 0.072, 0.10, 6, skin2, 0.05);
+  b.cyl(0, 0.38, 0, 0.076, 0.070, 0.10, 6, C.skin, 0.06);
+  b.box(0, 0.0, 0.005, 0.10, 0.11, 0.095, 0, skin2, 0.05);
   return vbo(b.mesh());
 }
 function raftMesh() {
@@ -942,6 +1364,7 @@ var bodyVBO = characterMesh(), armVBO = armMesh(), legVBO = legMesh(), raftVBO =
 var disc = discMesh(14);
 var depthTex = depthTexture();
 var sparkTex = sparkleTexture();
+var detailTex = makeDetailTex();
 var water = waterGrid();
 var skyBuf = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
@@ -980,6 +1403,24 @@ function inv4(m) {
 
 
 // ---------- state ----------
+// ---------- trade goods ----------
+var GOODS = {
+  fish:    { name: 'سمك مملح', base: 6 },
+  papyrus: { name: 'بردي',     base: 9 },
+  blocks:  { name: 'حجر بناء', base: 11 },
+  honey:   { name: 'عسل',      base: 14 }
+};
+var GKEYS = ['fish', 'papyrus', 'blocks', 'honey'];
+var CARGOCAP = 14;
+var CREW_BASE = 22;
+
+function cargoTotal() { var n = 0; for (var i = 0; i < GKEYS.length; i++) n += S.cargo[GKEYS[i]]; return n; }
+function buyPrice(K, g) { return Math.max(2, Math.round(GOODS[g].base * (1 + (100 - S.standing[K.id]) / 250))); }
+function sellPrice(K, g) {
+  var demand = K.wants === g ? 1.55 : 1.0;
+  return Math.max(1, Math.round(GOODS[g].base * (1.22 + S.standing[K.id] / 420) * demand));
+}
+
 var NEED = { wood: 6, stone: 3, fibre: 4 };
 var SHARD_NEED = 3;
 var SUN = (function () { var v = [0.55, 0.36, -0.83], l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; })();
@@ -991,7 +1432,13 @@ var S = {
   px: SPAWN[0], pz: SPAWN[1], py: groundH(SPAWN[0], SPAWN[1]), yaw: SPAWN[2],
   camYaw: SPAWN[2], camTargetYaw: SPAWN[2],
   moving: 0, step: 0, t: 0, gather: null, hold: 0, target: null,
-  raft: null, breath: 1, flags: {}, lit: 0, ended: 0, dialog: null, lightT: 0
+  raft: null, breath: 1, flags: {}, lit: 0, ended: 0, dialog: null, lightT: 0,
+  goto: null, spd: 0, lean: 0, partT: 0, vx: 0, vz: 0, wasInWater: 0,
+  hp: 100, dinar: 20, hull: 100, harpoon: 0, contraband: 0, standing: {},
+  job: null, voyage: null, menu: null, dead: 0, strikeT: 0, swing: 0, hitFlash: 0,
+  navyAngry: null, navyAngryT: 0,
+  cargo: { fish: 0, papyrus: 0, blocks: 0, honey: 0 }, cargoCap: 14,
+  crew: null, claimed: { serp: 0, octo: 0, shark: 0 }, threatT: 0, crewNote: 0
 };
 var camDist = 7.6, camPitch = 34 * Math.PI / 180;
 var camTargetYaw = S.yaw, camYaw = S.yaw;
@@ -1177,17 +1624,17 @@ var SHARD_SPOTS = [];
 
 var NPCS = [
   {
-    id: 'sid', name: 'عم سيد', av: 'س', x: SID.x, z: SID.z, y: SID.y, yaw: Math.atan2(SPAWN[0] - SID.x, SPAWN[1] - SID.z),
+    id: 'sid', mk: 'fisher', name: 'عم سيد', av: 'س', x: SID.x, z: SID.z, y: SID.y, yaw: Math.atan2(SPAWN[0] - SID.x, SPAWN[1] - SID.z),
     lines: [
       'أهلاً يا ابني. أنا سيد، صيّاد من الجزيرة دي من زمان.',
       'ثونيس كانت هنا قبل ما البحر يبلعها. تحت الماية لسه فيه أعمدة وقصور وتماثيل.',
       'المنارة اللي على الجزيرة التانية مطفّية من سنين. لو رجّعت لها نورها، الحكاية ترجع تاني.',
       'اجمع خشب وحجر وألياف من الشط، وابني طوف. خد الحبال دي معاك، هتنفعك.'
     ],
-    onEnd: function () { S.flags.sid = 1; addFibre(2); setHint('عم سيد أدّاك حبال (ألياف +٢)', 5200); }
+    onEnd: function () { S.flags.sid = 1; addFibre(2); setHint('عم سيد أدّاك حبال (ألياف +2)', 5200); }
   },
   {
-    id: 'nur', name: 'نور', av: 'ن', x: NUR.x, z: NUR.z, y: NUR.y, yaw: Math.atan2(PATH_A[0] - NUR.x, PATH_A[1] - NUR.z),
+    id: 'nur', mk: 'girl', name: 'نور', av: 'ن', x: NUR.x, z: NUR.z, y: NUR.y, yaw: Math.atan2(PATH_A[0] - NUR.x, PATH_A[1] - NUR.z),
     lines: [
       'إنت جيت بالطوف؟ أنا نور، بلمّ أصداف من الشط هنا.',
       'في حاجة بتنوّر تحت الماية جنب الأعمدة. أبويا بيقول دي أحجار نور من ثونيس.',
@@ -1196,7 +1643,7 @@ var NPCS = [
     onEnd: function () { S.flags.nur = 1; }
   },
   {
-    id: 'diver', name: 'الغواص', av: 'غ', x: DIVER.x, z: DIVER.z, y: DIVER.y + 1.95, yaw: 0.4,
+    id: 'diver', mk: 'diver', name: 'الغواص', av: 'غ', x: DIVER.x, z: DIVER.z, y: DIVER.y + 1.95, yaw: 0.4,
     lines: [
       'أنا الغواص. غطست في ثونيس أكتر من أي حد.',
       'الأحجار بتلمع في الضلمة. امشي مع الأعمدة لحد ما تلاقي لمعة زرقا.',
@@ -1235,17 +1682,30 @@ var OBJ = [
   { k: 'sid', txt: 'اتكلم مع عم سيد' },
   { k: 'raft', txt: 'ابنِ الطوف' },
   { k: 'cross', txt: 'اعبر للجزيرة التانية' },
-  { k: 'shards', txt: 'جيب ٣ أحجار نور' },
+  { k: 'sail', txt: 'اسافر مع تاجر لمملكة تانية' },
+  { k: 'pirate', txt: 'اصرع قرصان أو اهرب منه' },
+  { k: 'monster', txt: 'واجه وحش البحر' },
+  { k: 'trade', txt: 'اشتري بضاعة وبيعها في مملكة تانية' },
+  { k: 'shards', txt: 'جيب 3 أحجار نور' },
   { k: 'light', txt: 'أشعل منارة ثونيس' }
 ];
 function buildObj() {
-  var html = '';
-  for (var i = 0; i < OBJ.length; i++) html += '<div class="oi" data-k="' + OBJ[i].k + '"><i></i><span>' + OBJ[i].txt + '</span></div>';
+  var html = '', shown = 0;
+  for (var i = 0; i < OBJ.length && shown < 3; i++) {
+    if (S.flags['o_' + OBJ[i].k]) continue;
+    shown++;
+    html += '<div class="oi" data-k="' + OBJ[i].k + '"><i></i><span>' + OBJ[i].txt + '</span></div>';
+  }
   elObj.innerHTML = html;
 }
 buildObj();
-function objDone(k) { var e = elObj.querySelector('[data-k="' + k + '"]'); if (e) e.classList.add('done'); }
+function objDone(k) {
+  if (S.flags['o_' + k]) return;
+  S.flags['o_' + k] = 1;
+  buildObj();
+}
 
+function ar(n) { return String(n); }
 function setHint(txt, ms) {
   if (txt !== hintText) { hintText = txt; elHint.textContent = txt; }
   elHint.classList.toggle('on', !!txt);
@@ -1257,6 +1717,7 @@ function refreshHud() {
   elF.textContent = S.fibre + '/' + NEED.fibre; rF.classList.toggle('done', S.fibre >= NEED.fibre);
   elL.textContent = S.shards + '/' + SHARD_NEED; rL.classList.toggle('done', S.shards >= SHARD_NEED);
   if (S.shards >= SHARD_NEED) objDone('shards');
+  refreshVitals();
 }
 refreshHud();
 
@@ -1307,13 +1768,42 @@ function moveStickVisual() {
   elStick.style.left = (cx - 63) + 'px';
   elKnob.style.transform = 'translate(' + (stick.dx * 40) + 'px,' + (stick.dy * 40) + 'px)';
 }
+function unproject(sx, sy) {
+  var inv = inv4(vp), w = canvas.clientWidth, h = canvas.clientHeight;
+  var nx = (sx / w) * 2 - 1, ny = 1 - (sy / h) * 2;
+  function mul(m, v) {
+    return [m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12] * v[3],
+      m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13] * v[3],
+      m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14] * v[3],
+      m[3] * v[0] + m[7] * v[1] + m[11] * v[2] + m[15] * v[3]];
+  }
+  var a = mul(inv, [nx, ny, -1, 1]), b = mul(inv, [nx, ny, 1, 1]);
+  a = [a[0] / a[3], a[1] / a[3], a[2] / a[3]];
+  b = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];
+  var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1;
+  return { o: a, d: [dx / l, dy / l, dz / l] };
+}
+function pickGround(sx, sy) {
+  var r = unproject(sx, sy), t;
+  for (t = 0.8; t < 190; t += 0.5) {
+    var x = r.o[0] + r.d[0] * t, y = r.o[1] + r.d[1] * t, z = r.o[2] + r.d[2] * t;
+    var g = groundH(x, z), surf = Math.max(g, 0.02);
+    if (y <= surf) {
+      if (x < -180 || x > 180 || z < -180 || z > 180) return null;
+      return { x: x, z: z, y: surf, deep: g < -1.2 };
+    }
+  }
+  return null;
+}
 function onDown(e) {
   if (!S.started) return;
-  if (S.dialog) return;
+  if (S.dialog || S.menu) return;
   if (e.clientX > canvas.clientWidth * 0.56) {
     var p = pick(e.clientX, e.clientY);
     if (p) { runTarget(p); return; }
   }
+  var g = pickGround(e.clientX, e.clientY);
+  if (g) { S.goto = g; if (navigator.vibrate) navigator.vibrate(6); }
   stick.active = true; stick.id = e.pointerId;
   stick.x0 = e.clientX; stick.y0 = e.clientY; stick.dx = 0; stick.dy = 0;
   elStick.classList.add('on');
@@ -1324,6 +1814,7 @@ function onMove(e) {
   var dx = e.clientX - stick.x0, dy = e.clientY - stick.y0, l = Math.hypot(dx, dy), max = 46;
   if (l > max) { dx *= max / l; dy *= max / l; }
   stick.dx = dx / max; stick.dy = dy / max;
+  if (Math.abs(stick.dx) + Math.abs(stick.dy) > 0.22) S.goto = null;
   moveStickVisual();
 }
 function onUp(e) {
@@ -1392,7 +1883,7 @@ function harvest(n) {
 function takeShard(sh) {
   sh.taken = 1; S.shards++; refreshHud();
   if (navigator.vibrate) navigator.vibrate(24);
-  if (S.shards >= SHARD_NEED) setHint('معاك ٣ أحجار نور — روح للمنارة', 6000);
+  if (S.shards >= SHARD_NEED) setHint('معاك 3 أحجار نور — روح للمنارة', 6000);
   else setHint('حجر نور (' + S.shards + '/' + SHARD_NEED + ')', 3200);
 }
 function startGather(t) {
@@ -1453,7 +1944,7 @@ function dive() {
 function surface() { S.mode = 'swim'; }
 function lightUp() {
   if (S.lit) return;
-  if (S.shards < SHARD_NEED) { setHint('محتاج ٣ أحجار نور', 3000); return; }
+  if (S.shards < SHARD_NEED) { setHint('محتاج 3 أحجار نور', 3000); return; }
   S.lit = 1; S.lightT = 0;
   objDone('light');
   elWet.classList.remove('on');
@@ -1462,7 +1953,7 @@ function lightUp() {
   setTimeout(function () { if (!S.ended) { S.ended = 1; elEnd.classList.add('on'); } }, 1600);
 }
 function runTarget(t) {
-  if (t.kind === 'npc') openDialog(t.ref);
+  if (t.kind === 'npc') { if (t.ref.kind === 'merchant') openMerchant(t.ref.K); else openDialog(t.ref); }
   else if (t.kind === 'raft') boardRaft();
   else if (t.kind === 'lh') lightUp();
   else startGather(t);
@@ -1505,9 +1996,18 @@ function computeTarget() {
 
 function mainAction() {
   var t = S.target;
+  if (S.menu) return { ic: '…', lb: 'اختار', on: false, hot: false, run: function () { } };
+  if (S.mode === 'ship') {
+    if (nearestThreat()) return { ic: '⚔', lb: 'اضرب', on: true, hot: true, run: strike };
+    if (S.crew && S.crew.call > 0) return { ic: '🪢', lb: 'اشد الحبل', on: true, hot: true, run: crewPull };
+    return { ic: '⛵', lb: 'في السفر', on: false, hot: false, hide: true, run: function () { } };
+  }
+  if (atSea() || S.mode === 'dive') {
+    if (nearestThreat()) return { ic: '⚔', lb: 'اضرب', on: true, hot: true, run: strike };
+  }
   if (t) {
     if (t.kind === 'shard') return { ic: '✦', lb: 'خد الحجر', on: true, hot: true, run: function () { startGather(t); } };
-    if (t.kind === 'npc') return { ic: '…', lb: 'اتكلم', on: true, hot: true, run: function () { openDialog(t.ref); } };
+    if (t.kind === 'npc') return { ic: '…', lb: 'اتكلم', on: true, hot: true, run: function () { if (t.ref.kind === 'merchant') openMerchant(t.ref.K); else openDialog(t.ref); } };
     if (t.kind === 'node') return { ic: '✋', lb: 'اجمع', on: true, hot: true, run: function () { startGather(t); } };
     if (t.kind === 'raft') return { ic: '⛵', lb: 'اركب', on: true, hot: true, run: boardRaft };
     if (t.kind === 'lh') return { ic: '☀', lb: 'أشعل', on: S.shards >= SHARD_NEED && !S.lit, hot: S.shards >= SHARD_NEED && !S.lit, run: lightUp };
@@ -1518,6 +2018,7 @@ function mainAction() {
   return { ic: '✋', lb: 'اجمع', on: false, hot: false, run: function () { setHint('اقترب من شجرة أو صخرة أو قصب الأول', 3000); } };
 }
 function subAction() {
+  if (S.menu || S.mode === 'ship') return null;
   if (S.mode === 'dive') return { ic: '↑', lb: 'اطلع', on: true, hot: false, run: surface };
   if (S.mode === 'raft') return null;
   if (!S.raft) {
@@ -1532,6 +2033,7 @@ function subAction() {
 var lastMain = '', lastSub = 'x';
 function syncButtons() {
   var m = mainAction();
+  btnMain.style.display = (questOn && m.hide) ? 'none' : 'flex';
   var key = m.ic + m.lb + (m.on ? 1 : 0) + (m.hot ? 1 : 0);
   if (key !== lastMain) {
     lastMain = key;
@@ -1573,6 +2075,1450 @@ btnSub.addEventListener('pointerdown', function (e) {
   var a = btnSub.__act;
   if (a && a.on && a.run) a.run();
 });
+// =====================================================================
+// SEA — kingdoms, merchants, pirates, navy, sea monsters
+// =====================================================================
+var SEA = { pkills: 0, mkills: 0, voyages: 0, fines: 0, navyHelp: 0, sunk: 0, killed: { serp: 0, octo: 0, shark: 0 } };
+
+
+var KINGDOMS = [
+  { id: 'thonis', name: 'ثونيس', isl: 0, ang: 1.02, mer: 'حور', cloth: [0.86, 0.38, 0.22], roof: [0.66, 0.50, 0.30], work: 'wood',
+    sells: 'fish', wants: 'papyrus', fame: 'مدينة الغرقى' },
+  { id: 'naucratis', name: 'نقراطيس', isl: 2, ang: 2.30, mer: 'بادي', cloth: [0.28, 0.52, 0.78], roof: [0.34, 0.42, 0.50], work: 'wood',
+    sells: 'papyrus', wants: 'honey', fame: 'ميناء الكتبة' },
+  { id: 'sais', name: 'سايس', isl: 3, ang: -0.60, mer: 'أوزير', cloth: [0.84, 0.74, 0.32], roof: [0.60, 0.54, 0.34], work: 'stone',
+    sells: 'blocks', wants: 'fish', fame: 'محاجر سايس' },
+  { id: 'buto', name: 'بُتو', isl: 4, ang: 1.50, mer: 'نيت', cloth: [0.36, 0.64, 0.44], roof: [0.42, 0.38, 0.26], work: 'fibre',
+    sells: 'honey', wants: 'blocks', fame: 'أرض النحل' }
+];
+var KING = {};
+for (var kq = 0; kq < KINGDOMS.length; kq++) KING[KINGDOMS[kq].id] = KINGDOMS[kq];
+
+function portSpot(isl, ang) {
+  var dx = Math.cos(ang), dz = Math.sin(ang), r = 5;
+  for (; r < 44; r += 0.25) if (islandH(isl, isl.cx + dx * r, isl.cz + dz * r) < 0.32) break;
+  var sx = isl.cx + dx * (r - 2.4), sz = isl.cz + dz * (r - 2.4);
+  var mr = r + 7;
+  for (; mr < r + 26; mr += 0.5) if (groundH(isl.cx + dx * mr, isl.cz + dz * mr) < -2.0) break;
+  return { sx: sx, sz: sz, sy: groundH(sx, sz), mx: isl.cx + dx * mr, mz: isl.cz + dz * mr, dx: dx, dz: dz, yaw: Math.atan2(dx, dz) };
+}
+
+function buildPort(K) {
+  var p = K.p, b = new Builder(), i;
+  var len = Math.hypot(p.mx - p.sx, p.mz - p.sz);
+  var n = Math.max(7, Math.round(len / 1.35));
+  var plankA = [0.52, 0.42, 0.29], plankB = [0.44, 0.35, 0.24], post = [0.30, 0.24, 0.17];
+  for (i = 0; i < n; i++) {
+    var t = i / (n - 1), px = lerp(p.sx, p.mx, t), pz = lerp(p.sz, p.mz, t);
+    b.box(px, 0.52 - t * 0.10, pz, 3.4, 0.26, 1.5, p.yaw, i % 2 ? plankA : plankB, 0.14);
+    if (i % 2 === 0) b.box(px, 0.50 - t * 0.10, pz, 3.5, 0.06, 0.10, p.yaw, [0.36, 0.28, 0.19], 0.08);
+  }
+  var ox = Math.cos(p.yaw) * 1.52, oz = -Math.sin(p.yaw) * 1.52;
+  for (i = 1; i < n; i += 2) {
+    var t2 = i / (n - 1), qx = lerp(p.sx, p.mx, t2), qz = lerp(p.sz, p.mz, t2);
+    b.box(qx + ox, -1.7, qz + oz, 0.28, 2.6, 0.28, p.yaw, post, 0.12);
+    b.box(qx - ox, -1.7, qz - oz, 0.28, 2.6, 0.28, p.yaw, post, 0.12);
+  }
+  // bollard and a lantern on a post at the dock head
+  b.box(p.mx, 0.66, p.mz, 0.42, 0.5, 0.42, p.yaw, post, 0.1);
+  b.cyl(p.mx + ox * 1.1, 0.52, p.mz + oz * 1.1, 0.09, 0.07, 2.1, 5, [0.36, 0.28, 0.19], 0.08);
+  b.box(p.mx + ox * 1.1, 2.55, p.mz + oz * 1.1, 0.34, 0.10, 0.34, p.yaw, [0.30, 0.24, 0.17], 0.06);
+  b.box(p.mx + ox * 1.1, 2.30, p.mz + oz * 1.1, 0.24, 0.26, 0.24, p.yaw, [1.0, 0.80, 0.44], 0.04);
+
+  var latx = p.dz, latz = -p.dx;
+  function P3(f, l, y) { return [p.sx - p.dx * 2.6 + p.dx * f + latx * l, y, p.sz - p.dz * 2.6 + p.dz * f + latz * l]; }
+  var bx = p.sx - p.dx * 2.6 + latx * 4.6, bz = p.sz - p.dz * 2.6 + latz * 4.6, by = groundH(bx, bz);
+
+  // market stall: counter, striped awning on four poles, baskets
+  b.box(bx, by + 0.44, bz, 2.5, 0.55, 1.05, p.yaw, [0.52, 0.40, 0.26], 0.12);
+  b.box(bx, by + 0.94, bz, 2.56, 0.08, 1.10, p.yaw, [0.60, 0.46, 0.28], 0.08);
+  for (i = 0; i < 4; i++) {
+    var pf = (i < 2 ? -1.35 : 1.35), pl = (i % 2 ? -0.95 : 0.95);
+    var pp = P3(2.6 + pf, 4.6 + pl, by);
+    b.cyl(pp[0], by, pp[2], 0.075, 0.06, 2.5, 5, [0.40, 0.31, 0.21], 0.07);
+  }
+  for (i = 0; i < 5; i++) {
+    var f0 = -1.45 + i * 1.15, f1 = f0 + 1.15;
+    var a1 = P3(2.6 + f0, 4.6 - 1.05, by + 2.45), a2 = P3(2.6 + f1, 4.6 - 1.05, by + 2.45);
+    var a3 = P3(2.6 + f1, 4.6 + 1.05, by + 2.45), a4 = P3(2.6 + f0, 4.6 + 1.05, by + 2.45);
+    b.quad(a1, a2, a3, a4, i % 2 ? K.cloth : [0.92, 0.88, 0.78], 0.06);
+  }
+  for (i = 0; i < 4; i++) {
+    var gp = P3(2.6 - 0.9 + i * 0.6, 4.6 + 0.2, by);
+    b.cyl(gp[0], by + 0.99, gp[2], 0.16, 0.19, 0.18, 6, i % 2 ? [0.62, 0.48, 0.28] : [0.70, 0.56, 0.34], 0.08);
+  }
+  b.cyl(bx + latx * 1.95, by, bz + latz * 1.95, 0.34, 0.28, 0.58, 7, [0.58, 0.44, 0.26], 0.12);
+  b.box(bx - latx * 1.95, by, bz - latz * 1.95, 0.62, 0.52, 0.62, p.yaw + 0.5, [0.47, 0.35, 0.22], 0.12);
+
+  // the kingdom's flag on a pole
+  var fx = bx - latx * 1.4 - p.dx * 0.4, fz = bz - latz * 1.4 - p.dz * 0.4, fy = groundH(fx, fz);
+  b.cyl(fx, fy, fz, 0.10, 0.08, 5.4, 5, [0.36, 0.28, 0.19], 0.08);
+  b.box(fx + p.dx * 0.78, fy + 4.05, fz + p.dz * 0.78, 1.45, 0.85, 0.07, p.yaw, K.cloth, 0.06);
+  b.box(fx + p.dx * 0.42, fy + 4.48, fz + p.dz * 0.42, 0.34, 0.24, 0.09, p.yaw, [0.92, 0.82, 0.52], 0.04);
+
+  // warehouse: stone footing, mudbrick walls, corner posts, a pitched roof, a door
+  var wx = bx + latx * 7.8 + p.dx * 0.8, wz = bz + latz * 7.8 + p.dz * 0.8, wy = groundH(wx, wz);
+  if (wy > 0.3) {
+    b.box(wx, wy - 0.30, wz, 6.1, 0.45, 3.9, p.yaw, [0.52, 0.50, 0.44], 0.08);
+    b.box(wx, wy + 0.15, wz, 5.7, 2.30, 3.5, p.yaw, [0.50, 0.39, 0.25], 0.10);
+    for (i = 0; i < 4; i++) {
+      var cf = (i < 2 ? -2.85 : 2.85), cl = (i % 2 ? -1.75 : 1.75);
+      var cp = [wx + p.dx * cf + latx * cl, wz + p.dz * cf + latz * cl];
+      b.box(cp[0], wy + 0.1, cp[1], 0.34, 2.45, 0.34, p.yaw, [0.42, 0.33, 0.21], 0.08);
+    }
+    b.box(wx + p.dx * 0.6, wy + 0.15, wz + p.dz * 0.6, 1.05, 1.75, 0.20, p.yaw, [0.20, 0.15, 0.11], 0.08);
+    b.box(wx + p.dx * 0.6, wy + 1.90, wz + p.dz * 0.6, 1.30, 0.16, 0.26, p.yaw, [0.38, 0.29, 0.19], 0.06);
+    b.box(wx + p.dx * 2.6 - latx * 0.7, wy + 1.20, wz + p.dz * 2.6 - latz * 0.7, 0.75, 0.70, 0.18, p.yaw, [0.24, 0.19, 0.13], 0.06);
+    b.box(wx + p.dx * 2.6 + latx * 0.9, wy + 1.20, wz + p.dz * 2.6 + latz * 0.9, 0.75, 0.70, 0.18, p.yaw, [0.24, 0.19, 0.13], 0.06);
+    // pitched roof: two slopes meeting at a ridge along the long axis
+    var rA = [wx - p.dx * 3.25, wy + 2.95, wz - p.dz * 3.25], rB = [wx + p.dx * 3.25, wy + 2.95, wz + p.dz * 3.25];
+    var eL1 = [wx - p.dx * 3.45 - latx * 2.05, wy + 2.30, wz - p.dz * 3.45 - latz * 2.05];
+    var eL2 = [wx + p.dx * 3.45 - latx * 2.05, wy + 2.30, wz + p.dz * 3.45 - latz * 2.05];
+    var eR1 = [wx - p.dx * 3.45 + latx * 2.05, wy + 2.30, wz - p.dz * 3.45 + latz * 2.05];
+    var eR2 = [wx + p.dx * 3.45 + latx * 2.05, wy + 2.30, wz + p.dz * 3.45 + latz * 2.05];
+    b.quad(rA, rB, eL2, eL1, K.roof, 0.07);
+    b.quad(rB, rA, eR1, eR2, K.roof, 0.07);
+    b.quad(eL1, eL2, rB, rA, mix3(K.roof, [0.2, 0.18, 0.14], 0.45), 0.05);
+    b.quad(eR2, eR1, rA, rB, mix3(K.roof, [0.2, 0.18, 0.14], 0.45), 0.05);
+    b.box(wx, wy + 3.00, wz, 6.5, 0.12, 0.24, p.yaw, mix3(K.roof, [0.2, 0.18, 0.14], 0.3), 0.05);
+    b.box(wx + latx * 1.9, wy + 0.75, wz + latz * 1.9, 0.26, 0.26, 0.26, p.yaw, [1.0, 0.80, 0.44], 0.04);
+    for (i = 0; i < 4; i++) {
+      b.cyl(wx + p.dx * (-2.2 + i * 0.55) + latx * 2.35, wy, wz + p.dz * (-2.2 + i * 0.55) + latz * 2.35, 0.22, 0.15, 0.44, 6, [0.60, 0.46, 0.30], 0.10);
+    }
+    b.box(wx - latx * 2.4, wy, wz - latz * 2.4, 1.5, 0.62, 1.0, p.yaw + 0.2, [0.55, 0.42, 0.26], 0.10);
+    b.box(wx - latx * 2.4, wy + 0.62, wz - latz * 2.4, 1.2, 0.48, 0.85, p.yaw - 0.15, [0.50, 0.37, 0.23], 0.10);
+  }
+
+  // shrine: four columns with capitals, a stone platform, a dome and a brazier
+  var sx2 = bx - latx * 8.4 - p.dx * 0.6, sz2 = bz - latz * 8.4 - p.dz * 0.6, sy2 = groundH(sx2, sz2);
+  if (sy2 > 0.3) {
+    b.box(sx2, sy2 - 0.12, sz2, 5.4, 0.34, 5.4, p.yaw, [0.60, 0.57, 0.50], 0.06);
+    b.box(sx2, sy2 + 0.22, sz2, 4.6, 0.24, 4.6, p.yaw, [0.66, 0.63, 0.56], 0.05);
+    for (i = 0; i < 4; i++) {
+      var ka = i / 4 * 6.2832 + 0.78, kx = sx2 + Math.cos(ka) * 1.55, kz = sz2 + Math.sin(ka) * 1.55;
+      b.cyl(kx, sy2 + 0.40, kz, 0.26, 0.22, 2.35, 7, [0.70, 0.67, 0.60], 0.07);
+      b.box(kx, sy2 + 2.72, kz, 0.56, 0.20, 0.56, ka, [0.64, 0.61, 0.54], 0.05);
+      b.box(kx, sy2 + 0.40, kz, 0.62, 0.16, 0.62, ka, [0.60, 0.57, 0.50], 0.05);
+    }
+    b.box(sx2, sy2 + 2.92, sz2, 3.9, 0.30, 3.9, p.yaw, [0.62, 0.59, 0.52], 0.05);
+    b.cyl(sx2, sy2 + 3.22, sz2, 1.55, 1.42, 0.30, 9, [0.66, 0.63, 0.56], 0.05);
+    b.cyl(sx2, sy2 + 3.52, sz2, 1.42, 1.12, 0.34, 9, [0.70, 0.67, 0.60], 0.05);
+    b.cyl(sx2, sy2 + 3.86, sz2, 1.12, 0.62, 0.30, 9, [0.72, 0.69, 0.62], 0.05);
+    b.cyl(sx2, sy2 + 4.16, sz2, 0.62, 0.12, 0.24, 9, [0.74, 0.71, 0.64], 0.05);
+    b.cyl(sx2, sy2 + 4.40, sz2, 0.10, 0.05, 0.55, 5, K.cloth, 0.04);
+    b.box(sx2, sy2 + 0.46, sz2, 1.1, 0.72, 1.1, p.yaw, [0.58, 0.55, 0.48], 0.06);
+    b.box(sx2, sy2 + 1.18, sz2, 0.42, 0.20, 0.42, p.yaw, [1.0, 0.74, 0.38], 0.04);
+    b.cyl(sx2 + 1.95, sy2 + 0.46, sz2 + 0.9, 0.16, 0.22, 0.55, 6, [0.40, 0.33, 0.24], 0.07);
+    b.box(sx2 + 1.95, sy2 + 1.01, sz2 + 0.9, 0.26, 0.22, 0.26, 0, [1.0, 0.72, 0.34], 0.03);
+  }
+  // nets and crates scattered round the stall
+  for (i = 0; i < 5; i++) {
+    var qa = i * 1.7 + 0.4, qr = 3.2 + (i % 3) * 1.2;
+    var cx2 = bx + Math.cos(qa) * qr, cz2 = bz + Math.sin(qa) * qr, cy2 = groundH(cx2, cz2);
+    if (cy2 < 0.25) continue;
+    b.box(cx2, cy2 - 0.1, cz2, 0.72, 0.68, 0.72, qa, i % 2 ? [0.55, 0.42, 0.26] : [0.48, 0.36, 0.22], 0.12);
+  }
+  return b;
+}
+
+function buildPorts() {
+  for (var i = 0; i < KINGDOMS.length; i++) {
+    var K = KINGDOMS[i];
+    K.p = portSpot(ISLANDS[K.isl], K.ang);
+    K.mesh = vbo(buildPort(K).mesh());
+    S.standing[K.id] = 55;
+  }
+}
+
+// ---------- ship + monster meshes ----------
+function dhowMesh(hull, sail, pirate) {
+  var b = new Builder();
+  var dark = mix3(hull, [0.06, 0.05, 0.04], 0.55), light = mix3(hull, [0.85, 0.78, 0.62], 0.30);
+  var deck = [0.52, 0.41, 0.27], rope = [0.44, 0.38, 0.27], i, k;
+  var N = 7, prev = null, TOP = 0.52;
+  // hull: a sheer line that rises at bow and stern, straked planking, a keel below
+  for (i = 0; i <= N; i++) {
+    var t = i / N, z = (t - 0.5) * 6.2;
+    var taper = Math.sin(Math.PI * (0.10 + 0.80 * t));
+    var sheer = 0.30 * Math.pow(Math.abs(t - 0.5) * 2, 2.2);
+    var w = 1.20 * (0.26 + 0.74 * taper), bot = -0.88 + (1 - taper) * 0.44;
+    var top = TOP + sheer;
+    var sec = [
+      [-w, top, z], [-w * 0.92, top - 0.26, z], [-w * 0.66, top - 0.60, z],
+      [-w * 0.34, bot, z], [w * 0.34, bot, z],
+      [w * 0.66, top - 0.60, z], [w * 0.92, top - 0.26, z], [w, top, z]
+    ];
+    if (prev) {
+      for (k = 0; k < 7; k++) {
+        var band = (k === 3 || k === 4) ? dark : (k === 0 || k === 6 ? light : (k % 2 ? hull : mix3(hull, dark, 0.35)));
+        b.quad(prev[k + 1], sec[k + 1], sec[k], prev[k], band, 0.10);
+      }
+    }
+    prev = sec;
+  }
+  // gunwale rail and ribs, both sides
+  for (i = 0; i < N; i++) {
+    var t0 = i / N, t1 = (i + 1) / N;
+    var z0 = (t0 - 0.5) * 6.2, z1 = (t1 - 0.5) * 6.2;
+    var w0 = 1.20 * (0.26 + 0.74 * Math.sin(Math.PI * (0.10 + 0.80 * t0)));
+    var w1 = 1.20 * (0.26 + 0.74 * Math.sin(Math.PI * (0.10 + 0.80 * t1)));
+    var s0 = TOP + 0.30 * Math.pow(Math.abs(t0 - 0.5) * 2, 2.2);
+    var s1 = TOP + 0.30 * Math.pow(Math.abs(t1 - 0.5) * 2, 2.2);
+    var mz = (z0 + z1) * 0.5, mw = (w0 + w1) * 0.5, ms = (s0 + s1) * 0.5, len = Math.hypot(z1 - z0, w1 - w0);
+    var ang = Math.atan2(w1 - w0, z1 - z0);
+    b.box(mw - 0.03, ms + 0.02, mz, 0.10, 0.11, len * 1.06, ang, light, 0.06);
+    b.box(-mw + 0.03, ms + 0.02, mz, 0.10, 0.11, len * 1.06, ang, light, 0.06);
+    if (i % 2 === 0) {
+      b.box(mw - 0.06, ms - 0.52, mz, 0.07, 0.56, 0.09, ang, dark, 0.05);
+      b.box(-mw + 0.06, ms - 0.52, mz, 0.07, 0.56, 0.09, ang, dark, 0.05);
+    }
+  }
+  // stem and stern posts, keel, rudder
+  b.cyl(0, TOP - 0.1, 3.05, 0.10, 0.06, 1.15, 5, light, 0.07, 0.16);
+  b.cyl(0, TOP + 0.98, 3.24, 0.06, 0.09, 0.14, 5, [0.78, 0.62, 0.32], 0.05);
+  b.box(0, TOP + 1.05, 3.36, 0.09, 0.12, 0.20, 0, [0.78, 0.62, 0.32], 0.05);
+  b.cyl(0, TOP - 0.1, -3.05, 0.10, 0.06, 0.95, 5, light, 0.07, -0.20);
+  b.box(0, -0.92, 0, 0.26, 0.16, 6.0, 0, dark, 0.06);
+  b.box(0, -1.05, -2.55, 0.14, 0.85, 0.55, 0.1, mix3(hull, dark, 0.6), 0.06);
+  // deck, cabin, hatch, crates, coils, lantern
+  b.box(0, TOP - 0.10, 0, 1.52, 0.13, 4.7, 0, deck, 0.07);
+  for (i = 0; i < 9; i++) b.box(0, TOP - 0.02, -2.0 + i * 0.5, 1.46, 0.045, 0.42, 0, i % 2 ? deck : mix3(deck, dark, 0.25), 0.06);
+  b.box(0, TOP + 0.02, -1.85, 1.15, 0.66, 1.25, 0, mix3(deck, light, 0.35), 0.09);
+  b.box(0, TOP + 0.68, -1.85, 1.25, 0.10, 1.35, 0, light, 0.06);
+  b.box(0, TOP + 0.06, -1.85, 0.44, 0.50, 0.10, 0, dark, 0.05);
+  b.box(0.34, TOP + 0.03, 0.95, 0.62, 0.44, 0.62, 0.2, [0.56, 0.42, 0.26], 0.09);
+  b.box(-0.30, TOP + 0.03, 1.45, 0.50, 0.36, 0.50, -0.15, [0.50, 0.37, 0.23], 0.09);
+  b.cyl(-0.36, TOP + 0.03, 0.35, 0.22, 0.20, 0.10, 7, rope, 0.06);
+  b.cyl(0.10, TOP + 0.13, 0.35, 0.15, 0.14, 0.09, 7, rope, 0.06);
+  b.box(0, TOP + 0.72, -1.20, 0.13, 0.16, 0.13, 0, [0.98, 0.80, 0.42], 0.03);
+  // mast, yard, stays
+  b.cyl(0, TOP, 0.35, 0.11, 0.075, 4.75, 6, [0.36, 0.27, 0.19], 0.07);
+  b.box(0, 4.62, 0.35, 0.10, 0.10, 2.5, 0, [0.34, 0.26, 0.18], 0.07);
+  b.box(0, 1.70, 0.35, 0.075, 0.075, 2.3, 0, [0.34, 0.26, 0.18], 0.07);
+  b.tri([0, 4.70, 0.35], [0, 1.05, 2.95], [0.0, 1.05, 2.85], rope, 0.04);
+  b.tri([0, 4.70, 0.35], [0, 1.15, -2.85], [0.0, 1.15, -2.75], rope, 0.04);
+  b.tri([0.02, 4.70, 0.35], [0, 1.05, 2.85], [0, 1.05, 2.95], rope, 0.04);
+  b.tri([0.02, 4.70, 0.35], [0, 1.15, -2.75], [0, 1.15, -2.85], rope, 0.04);
+  // lateen sail, swung round the mast so it is never a plane on the ship's axis
+  var sAng = 1.02, sCos = Math.cos(sAng), sSin = Math.sin(sAng);
+  function sw(p) { var dz = p[2] - 0.35; return [p[0] * sCos - dz * sSin, p[1], 0.35 + p[0] * sSin + dz * sCos]; }
+  var sTop = sw([0, 4.90, 1.50]), sA = sw([0, 1.45, 1.15]), sB = sw([0, 1.95, -0.85]);
+  var ux = sA[0] - sTop[0], uy = sA[1] - sTop[1], uz = sA[2] - sTop[2];
+  var vx = sB[0] - sTop[0], vy = sB[1] - sTop[1], vz = sB[2] - sTop[2];
+  var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+  var nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+  function mid(p, q, k) { return [(p[0] + q[0]) * 0.5 + nx * k, (p[1] + q[1]) * 0.5 + ny * k, (p[2] + q[2]) * 0.5 + nz * k]; }
+  var pA = mid(sTop, sA, 0.26), pB = mid(sTop, sB, 0.22), pC = mid(sA, sB, 0.30);
+  var sailTris = [[sTop, pA, pC], [pA, sA, pC], [sTop, pC, pB], [pB, pC, sB]];
+  for (i = 0; i < sailTris.length; i++) {
+    var T = sailTris[i];
+    var sc = (i === 1 || i === 3) ? mix3(sail, [0.60, 0.52, 0.40], 0.22) : sail;
+    b.tri(T[0], T[1], T[2], sc, 0.04); b.tri(T[0], T[2], T[1], mix3(sc, [0.55, 0.50, 0.42], 0.5), 0.04);
+  }
+  b.cyl(0.0, 0.4, 1.05, 0.085, 0.065, 4.5, 6, [0.34, 0.26, 0.18], 0.07);
+  if (pirate) {
+    b.box(0, 4.88, 1.50, 0.09, 0.85, 0.62, 0, [0.66, 0.12, 0.10], 0.05);
+    b.box(0.06, 5.12, 1.50, 0.05, 0.20, 0.20, 0, [0.95, 0.92, 0.84], 0.03);
+    b.box(0.06, 4.96, 1.50, 0.05, 0.05, 0.30, 0.0, [0.95, 0.92, 0.84], 0.03);
+    for (i = 0; i < 3; i++) b.box(0.70, 0.62 + i * 0.02, -1.4 + i * 1.2, 1.5, 0.08, 0.08, 0.25, [0.58, 0.48, 0.33], 0.05);
+    b.box(0.62, 0.85, 1.4, 0.09, 1.5, 0.09, 0.2, [0.30, 0.24, 0.18], 0.06);
+  } else {
+    b.box(0, 4.88, 1.50, 0.07, 0.42, 0.58, 0, [0.92, 0.88, 0.74], 0.05);
+    b.box(0.62, 0.85, 1.4, 0.07, 1.2, 0.07, 0.2, [0.40, 0.31, 0.21], 0.06);
+  }
+  return vbo(b.mesh());
+}
+
+function galleyMesh() {
+  var b = new Builder();
+  var hull = [0.42, 0.36, 0.26], dark = [0.26, 0.22, 0.16], deck = [0.55, 0.47, 0.33];
+  var blue = [0.26, 0.40, 0.60], i, k, prev = null;
+  // hull with a ram-shaped bow and a raised stern castle
+  for (i = 0; i <= 6; i++) {
+    var t = i / 6, z = (t - 0.5) * 7.4;
+    var taper = Math.sin(Math.PI * (0.16 + 0.70 * t));
+    var w = 1.05 * (0.34 + 0.66 * taper), top = 0.30 + 0.34 * Math.pow(Math.abs(t - 0.5) * 2, 2.0);
+    var sec = [[-w, top, z], [-w * 0.55, top - 0.55, z], [-w * 0.30, -0.72, z],
+               [w * 0.30, -0.72, z], [w * 0.55, top - 0.55, z], [w, top, z]];
+    if (prev) for (k = 0; k < 5; k++) b.quad(prev[k + 1], sec[k + 1], sec[k], prev[k], k === 2 ? dark : hull, 0.09);
+    prev = sec;
+  }
+  b.box(0, -0.84, 0, 0.22, 0.18, 7.0, 0, dark, 0.06);
+  b.cyl(0, -0.72, 3.55, 0.30, 0.05, 1.0, 6, mix3(hull, [0.70, 0.66, 0.52], 0.5), 0.06, 0.02);
+  b.box(0, 0.28, 0, 1.42, 0.14, 6.3, 0, deck, 0.07);
+  // rails with shields hung along them
+  for (i = 0; i < 7; i++) {
+    var zz = -2.9 + i * 1.0, ww = 1.02 * (0.34 + 0.66 * Math.sin(Math.PI * (0.16 + 0.70 * (zz / 7.4 + 0.5))));
+    b.box(ww - 0.05, 0.40, zz, 0.09, 0.30, 0.94, 0, mix3(hull, [0.8, 0.74, 0.6], 0.35), 0.05);
+    b.box(-ww + 0.05, 0.40, zz, 0.09, 0.30, 0.94, 0, mix3(hull, [0.8, 0.74, 0.6], 0.35), 0.05);
+    if (i % 2 === 0) {
+      b.cyl(ww - 0.16, 0.46, zz, 0.28, 0.24, 0.07, 7, blue, 0.05);
+      b.cyl(-ww + 0.16, 0.46, zz, 0.28, 0.24, 0.07, 7, blue, 0.05);
+    }
+  }
+  // oars
+  for (i = 0; i < 6; i++) {
+    var z0 = -2.6 + i * 1.05;
+    b.box(1.18, -0.60, z0, 1.6, 0.08, 0.08, 0, [0.40, 0.33, 0.22], 0.05);
+    b.box(-1.18, -0.60, z0, 1.6, 0.08, 0.08, 0, [0.40, 0.33, 0.22], 0.05);
+  }
+  // stern cabin, mast, sail, banner
+  b.box(0, 0.42, -2.75, 1.20, 0.66, 1.30, 0, mix3(hull, [0.72, 0.66, 0.50], 0.30), 0.08);
+  b.box(0, 1.08, -2.75, 1.30, 0.10, 1.40, 0, dark, 0.05);
+  b.cyl(0, 0.5, 0.4, 0.10, 0.07, 5.0, 6, [0.36, 0.28, 0.19], 0.07);
+  b.box(0, 4.0, 0.4, 2.5, 1.75, 0.07, 0, [0.90, 0.88, 0.80], 0.05);
+  b.box(0, 3.3, 0.44, 2.62, 0.26, 0.10, 0, blue, 0.05);
+  b.box(0, 4.75, 0.4, 0.06, 0.62, 0.42, 0, blue, 0.05);
+  b.cyl(0, 5.35, 0.4, 0.05, 0.03, 0.30, 5, [0.82, 0.72, 0.40], 0.04);
+  return vbo(b.mesh());
+}
+
+function serpHeadMesh() {
+  var b = new Builder();
+  var skin = [0.20, 0.40, 0.34], skin2 = [0.27, 0.49, 0.41], belly = [0.52, 0.60, 0.48];
+  // a long tapering skull and snout instead of stacked boxes
+  b.loftZ([
+    { z: -0.95, y: 0.02, r: 0.30 }, { z: -0.70, y: 0.05, r: 0.40 }, { z: -0.30, y: 0.07, r: 0.44 },
+    { z: 0.10, y: 0.05, r: 0.40 }, { z: 0.45, y: 0.02, r: 0.30 }, { z: 0.80, y: -0.01, r: 0.20 },
+    { z: 1.05, y: -0.02, r: 0.10 }
+  ], 8, skin, 0.10);
+  b.loftZ([
+    { z: -0.20, y: -0.30, r: 0.22 }, { z: 0.25, y: -0.26, r: 0.19 }, { z: 0.70, y: -0.16, r: 0.11 }
+  ], 6, belly, 0.08);
+  // brow ridges and glowing eyes
+  b.box(0.22, 0.24, -0.12, 0.16, 0.13, 0.44, 0.10, skin2, 0.07);
+  b.box(-0.22, 0.24, -0.12, 0.16, 0.13, 0.44, -0.10, skin2, 0.07);
+  b.box(0.27, 0.10, 0.22, 0.13, 0.13, 0.13, 0, [1.0, 0.78, 0.26], 0.03);
+  b.box(-0.27, 0.10, 0.22, 0.13, 0.13, 0.13, 0, [1.0, 0.78, 0.26], 0.03);
+  b.box(0.27, 0.13, 0.235, 0.055, 0.06, 0.06, 0, [0.15, 0.10, 0.06], 0.02);
+  b.box(-0.27, 0.13, 0.235, 0.055, 0.06, 0.06, 0, [0.15, 0.10, 0.06], 0.02);
+  // jaw line, teeth, nostrils
+  b.box(0, -0.20, 0.42, 0.34, 0.10, 0.62, 0, mix3(skin, [0.10, 0.22, 0.19], 0.4), 0.06);
+  for (var i = 0; i < 5; i++) {
+    var tz = 0.22 + i * 0.16, tw = 0.055 - i * 0.006;
+    b.tri([0.11 - i * 0.008, -0.10, tz], [0.11 - i * 0.008, -0.22, tz], [0.11 - i * 0.008, -0.10, tz + 0.07], [0.96, 0.94, 0.86], 0.03);
+    b.tri([-0.11 + i * 0.008, -0.10, tz], [-0.11 + i * 0.008, -0.10, tz + 0.07], [-0.11 + i * 0.008, -0.22, tz], [0.96, 0.94, 0.86], 0.03);
+  }
+  b.box(0.06, 0.06, 0.98, 0.04, 0.04, 0.04, 0, [0.10, 0.16, 0.14], 0.02);
+  b.box(-0.06, 0.06, 0.98, 0.04, 0.04, 0.04, 0, [0.10, 0.16, 0.14], 0.02);
+  // crest of spines along the skull, and side fins
+  for (i = 0; i < 4; i++) {
+    var cz = -0.60 + i * 0.32, ch = 0.34 - i * 0.05;
+    b.tri([0, 0.42, cz], [0, 0.42 + ch, cz - 0.16], [0, 0.42, cz + 0.18], skin2, 0.05);
+    b.tri([0.02, 0.42, cz], [0, 0.42, cz + 0.18], [0, 0.42 + ch, cz - 0.16], [0.16, 0.34, 0.29], 0.05);
+  }
+  b.tri([0.34, -0.06, -0.55], [0.78, -0.24, -0.95], [0.34, -0.06, -0.20], skin2, 0.05);
+  b.tri([-0.34, -0.06, -0.55], [-0.34, -0.06, -0.20], [-0.78, -0.24, -0.95], skin2, 0.05);
+  return vbo(b.mesh());
+}
+function serpSegMesh() {
+  var b = new Builder();
+  var skin = [0.19, 0.38, 0.32], skin2 = [0.25, 0.46, 0.39];
+  b.cyl(0, -0.34, 0, 0.36, 0.32, 0.42, 8, skin, 0.12);
+  b.cyl(0, 0.08, 0, 0.32, 0.24, 0.26, 8, skin2, 0.12);
+  b.cyl(0, 0.34, 0, 0.24, 0.13, 0.22, 8, skin, 0.12);
+  b.cyl(0, -0.34, 0.02, 0.20, 0.17, 0.30, 6, [0.44, 0.54, 0.44], 0.10);
+  b.tri([0.0, 0.40, -0.16], [0.0, 0.78, -0.30], [0.0, 0.40, 0.20], [0.30, 0.52, 0.42], 0.08);
+  b.tri([0.02, 0.40, -0.16], [0.0, 0.40, 0.20], [0.0, 0.78, -0.30], [0.20, 0.40, 0.34], 0.08);
+  return vbo(b.mesh());
+}
+function sharkMesh() {
+  var b = new Builder();
+  var skin = [0.32, 0.40, 0.45], back = [0.24, 0.31, 0.36], belly = [0.74, 0.78, 0.76];
+  b.loftZ([
+    { z: -1.05, y: 0.0, r: 0.05 }, { z: -0.80, y: 0.0, r: 0.13 }, { z: -0.45, y: 0.0, r: 0.27 },
+    { z: -0.05, y: 0.0, r: 0.36 }, { z: 0.35, y: -0.01, r: 0.34 }, { z: 0.70, y: -0.02, r: 0.24 },
+    { z: 1.00, y: -0.03, r: 0.09 }
+  ], 8, skin, 0.10);
+  b.loftZ([{ z: -0.55, y: -0.20, r: 0.16 }, { z: 0.0, y: -0.24, r: 0.20 }, { z: 0.55, y: -0.18, r: 0.13 }], 6, belly, 0.08);
+  // dorsal fin, pectorals, tail
+  b.tri([0, 0.34, -0.10], [0, 0.82, -0.44], [0, 0.32, 0.30], back, 0.06);
+  b.tri([0.02, 0.34, -0.10], [0, 0.32, 0.30], [0, 0.82, -0.44], skin, 0.06);
+  b.tri([0.30, -0.08, 0.10], [0.86, -0.30, -0.30], [0.28, -0.06, 0.30], back, 0.06);
+  b.tri([-0.30, -0.08, 0.10], [-0.28, -0.06, 0.30], [-0.86, -0.30, -0.30], back, 0.06);
+  b.tri([0, 0.0, -1.02], [0, 0.46, -1.44], [0, -0.02, -1.10], back, 0.06);
+  b.tri([0, 0.0, -1.02], [0, -0.02, -1.10], [0, -0.44, -1.42], back, 0.06);
+  b.tri([0.03, 0.0, -1.02], [0, -0.02, -1.10], [0, 0.46, -1.44], skin, 0.06);
+  b.tri([0.03, 0.0, -1.02], [0, -0.44, -1.42], [0, -0.02, -1.10], skin, 0.06);
+  // gills and eyes
+  for (var i = 0; i < 3; i++) {
+    b.box(0.30 - i * 0.02, -0.06, 0.30 + i * 0.09, 0.06, 0.14, 0.03, 0, [0.16, 0.22, 0.26], 0.03);
+    b.box(-0.30 + i * 0.02, -0.06, 0.30 + i * 0.09, 0.06, 0.14, 0.03, 0, [0.16, 0.22, 0.26], 0.03);
+  }
+  b.box(0.20, 0.12, 0.72, 0.07, 0.09, 0.09, 0, [0.08, 0.09, 0.10], 0.02);
+  b.box(-0.20, 0.12, 0.72, 0.07, 0.09, 0.09, 0, [0.08, 0.09, 0.10], 0.02);
+  return vbo(b.mesh());
+}
+function octoBodyMesh() {
+  var b = new Builder();
+  var skin = [0.46, 0.26, 0.34], skin2 = [0.56, 0.33, 0.42], belly = [0.78, 0.60, 0.58];
+  b.cyl(0, 0, 0, 0.92, 0.86, 0.42, 9, skin, 0.10);
+  b.cyl(0, 0.42, 0, 0.86, 0.70, 0.50, 9, skin2, 0.10);
+  b.cyl(0, 0.92, 0, 0.70, 0.42, 0.50, 9, skin, 0.10);
+  b.cyl(0, 1.42, 0, 0.42, 0.10, 0.34, 9, mix3(skin, [0.30, 0.16, 0.22], 0.4), 0.08);
+  b.cyl(0, -0.04, 0, 0.60, 0.52, 0.30, 7, belly, 0.08);
+  // big eyes with a lid ridge
+  b.box(0.30, 0.52, 0.74, 0.30, 0.30, 0.16, 0, [0.97, 0.93, 0.76], 0.04);
+  b.box(-0.30, 0.52, 0.74, 0.30, 0.30, 0.16, 0, [0.97, 0.93, 0.76], 0.04);
+  b.box(0.30, 0.60, 0.86, 0.15, 0.15, 0.08, 0, [0.10, 0.09, 0.10], 0.03);
+  b.box(-0.30, 0.60, 0.86, 0.15, 0.15, 0.08, 0, [0.10, 0.09, 0.10], 0.03);
+  b.box(0.30, 0.80, 0.78, 0.34, 0.10, 0.14, 0.15, skin2, 0.05);
+  b.box(-0.30, 0.80, 0.78, 0.34, 0.10, 0.14, -0.15, skin2, 0.05);
+  return vbo(b.mesh());
+}
+function octoTentMesh() {
+  var b = new Builder();
+  for (var i = 0; i < 7; i++) {
+    var y = -i * 0.30, w = 0.22 - i * 0.026, out = 0.02 + i * i * 0.022;
+    b.cyl(out, y, 0.02 * i, w, w - 0.026, 0.32, 6, mix3([0.50, 0.28, 0.36], [0.34, 0.18, 0.26], i / 7), 0.10);
+    if (i % 2 === 0) b.cyl(out, y + 0.06, 0.02 * i, w * 0.5, w * 0.4, 0.16, 5, [0.60, 0.40, 0.46], 0.08);
+  }
+  return vbo(b.mesh());
+}
+function merchantMesh() {
+  var b = new Builder();
+  b.cyl(0, 0.30, 0, 0.34, 0.24, 0.95, 6, [0.62, 0.30, 0.24], 0.1);
+  b.box(0, 1.30, 0, 0.44, 0.16, 0.28, 0, [0.90, 0.86, 0.74], 0.05);
+  b.box(0, 1.45, 0, 0.24, 0.26, 0.24, 0, C.skin, 0.06);
+  b.box(0, 1.68, 0, 0.30, 0.12, 0.30, 0, [0.94, 0.90, 0.78], 0.05);
+  b.box(0, 1.78, 0, 0.22, 0.10, 0.22, 0.3, [0.90, 0.86, 0.72], 0.05);
+  b.box(0.36, 0.95, 0.10, 0.14, 0.16, 0.34, 0, [0.52, 0.40, 0.24], 0.08);
+  return vbo(b.mesh());
+}
+
+// ---------- routes between ports ----------
+function seaClear(ax, az, bx, bz) {
+  var d = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.ceil(d / 4));
+  for (var i = 1; i < n; i++) {
+    var t = i / n;
+    if (groundH(ax + (bx - ax) * t, az + (bz - az) * t) > -1.3) return false;
+  }
+  return true;
+}
+function seaRoute(a, b) {
+  var ax = a.p.mx, az = a.p.mz, bx = b.p.mx, bz = b.p.mz;
+  var pts = [[ax, az]];
+  if (!seaClear(ax, az, bx, bz)) {
+    var dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
+    var px = -dz / l, pz = dx / l, amps = [30, -30, 60, -60], got = null;
+    for (var s = 0; s < amps.length && !got; s++) {
+      var mx = (ax + bx) / 2 + px * amps[s], mz = (az + bz) / 2 + pz * amps[s];
+      if (seaClear(ax, az, mx, mz) && seaClear(mx, mz, bx, bz)) got = [mx, mz];
+    }
+    if (got) pts.push(got);
+  }
+  pts.push([bx, bz]);
+  return pts;
+}
+var ROUTES = {};
+function buildRoutes() {
+  for (var i = 0; i < KINGDOMS.length; i++) for (var j = 0; j < KINGDOMS.length; j++) {
+    if (i === j) continue;
+    ROUTES[KINGDOMS[i].id + '>' + KINGDOMS[j].id] = seaRoute(KINGDOMS[i], KINGDOMS[j]);
+  }
+}
+
+// ---------- sea actors ----------
+var PIRATES = [], NAVY = [], MON = [];
+var pirateVBO = dhowMesh([0.20, 0.17, 0.15], [0.34, 0.15, 0.13], 1);
+var merchVBO = dhowMesh([0.52, 0.38, 0.24], [0.94, 0.90, 0.80], 0);
+var navyVBO = galleyMesh();
+var merVBO = merchantMesh();
+var serpHeadVBO = serpHeadMesh(), serpSegVBO = serpSegMesh();
+var sharkVBO = sharkMesh(), octoBodyVBO = octoBodyMesh(), octoTentVBO = octoTentMesh();
+
+function deepSpot(minPort) {
+  for (var t = 0; t < 90; t++) {
+    var x = -150 + rnd() * 300, z = -150 + rnd() * 300;
+    if (groundH(x, z) > -3.4) continue;
+    var ok = true;
+    for (var i = 0; i < KINGDOMS.length; i++) if (Math.hypot(x - KINGDOMS[i].p.mx, z - KINGDOMS[i].p.mz) < minPort) ok = false;
+    if (Math.hypot(x - SPAWN[0], z - SPAWN[1]) < 45) ok = false;
+    if (ok) return [x, z];
+  }
+  return [0, -70];
+}
+function nearPort(x, z, r) {
+  for (var i = 0; i < KINGDOMS.length; i++) if (Math.hypot(x - KINGDOMS[i].p.mx, z - KINGDOMS[i].p.mz) < r) return KINGDOMS[i];
+  return null;
+}
+function nearestPort() {
+  var best = KINGDOMS[0], bd = 1e9;
+  for (var i = 0; i < KINGDOMS.length; i++) {
+    var d = Math.hypot(S.px - KINGDOMS[i].p.sx, S.pz - KINGDOMS[i].p.sz);
+    if (d < bd) { bd = d; best = KINGDOMS[i]; }
+  }
+  return best;
+}
+function atSea() { return S.mode === 'raft' || S.mode === 'ship' || S.mode === 'swim'; }
+
+function makePirate() { var s = deepSpot(75); return { x: s[0], z: s[1], yaw: rnd() * 6.28, hp: 46, max: 46, st: 'patrol', cool: 0, wait: 0, ph: rnd() * 6.28, alive: 1, kind: 'pirate' }; }
+function makeHunter(x, z) {
+  return { x: x, z: z, yaw: 0, hp: 52, max: 52, st: 'chase', cool: 0, wait: 0, ph: rnd() * 6.28, alive: 1, kind: 'pirate', hunter: 1 };
+}
+function makeCaptain(x, z) {
+  return { x: x, z: z, yaw: 0, hp: 130, max: 130, st: 'chase', cool: 0, wait: 0, ph: rnd() * 6.28, alive: 1, kind: 'pirate', hunter: 1, cap: 1 };
+}
+function routeAhead(route, frac) {
+  var i = Math.max(1, Math.min(route.length - 1, Math.round(frac * (route.length - 1))));
+  return route[i];
+}
+function huntPirate(route, frac) {
+  var n = 0;
+  for (var i = 0; i < PIRATES.length; i++) if (PIRATES[i].alive && PIRATES[i].hunter) n++;
+  if (n >= 2) return;
+  var p = routeAhead(route, frac);
+  PIRATES.push(makeHunter(p[0] + 9, p[1] + 9));
+}
+function makeNavy(K) { return { k: K, x: K.p.mx + 18, z: K.p.mz + 18, yaw: 0, hp: 120, st: 'patrol', t: rnd() * 6.28, cool: 0, kind: 'navy', asked: 0 }; }
+function makeSerpent() { var s = deepSpot(80); return { type: 'serp', x: s[0], z: s[1], y: 0.2, yaw: 0, hp: 95, max: 95, st: 'patrol', cool: 0, ph: rnd() * 6.28, alive: 1, kind: 'mon' }; }
+function makeShark() { var s = deepSpot(60); return { type: 'shark', x: s[0], z: s[1], y: -1.4, yaw: 0, hp: 30, max: 30, st: 'patrol', cool: 0, ph: rnd() * 6.28, alive: 1, kind: 'mon' }; }
+function makeOcto() {
+  var best = null, bd = 1e9;
+  for (var t = 0.34; t < 0.76; t += 0.04) for (var off = -14; off <= 14; off += 3.5) {
+    var p = pathPoint(t, off), h = groundH(p[0], p[1]);
+    if (h > -3.0 && h < -1.9) {
+      var d = Math.hypot(p[0] - DIVER.x, p[1] - DIVER.z);
+      if (d < bd) { bd = d; best = [p[0], p[1], h]; }
+    }
+  }
+  if (!best) best = [DIVER.x + 6, DIVER.z + 6, -2.4];
+  return { type: 'octo', x: best[0], z: best[1], y: best[2] + 0.2, yaw: 0, hp: 55, max: 55, st: 'guard', cool: 0, ph: rnd() * 6.28, alive: 1, kind: 'mon' };
+}
+function initSea() {
+  PIRATES.length = 0; NAVY.length = 0; MON.length = 0;
+  PIRATES.push(makePirate()); PIRATES.push(makePirate());
+  for (var i = 0; i < KINGDOMS.length; i++) NAVY.push(makeNavy(KINGDOMS[i]));
+  MON.push(makeSerpent()); MON.push(makeShark()); MON.push(makeOcto());
+}
+
+function steerTo(o, tx, tz, sp, dt) {
+  var dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz) || 1;
+  o.x += dx / d * sp * dt; o.z += dz / d * sp * dt;
+  o.yaw = angLerp(o.yaw, Math.atan2(dx, dz), 1 - Math.pow(0.03, dt));
+}
+function keepInSea(o) {
+  if (groundH(o.x, o.z) > -1.5) {
+    var p = nearestPort();
+    o.x = lerp(o.x, p.p.mx, 0.06); o.z = lerp(o.z, p.p.mz, 0.06);
+  }
+}
+
+// ---------- damage / status ----------
+function flashHit() { S.hitFlash = 0.32; var e = document.getElementById('flash'); e.classList.add('on'); }
+function refreshVitals() {
+  var hp = Math.max(0, Math.round(S.hp));
+  document.getElementById('hpfill').style.width = hp + '%';
+  document.getElementById('hpfill').className = hp < 34 ? 'low' : '';
+  document.getElementById('dnum').textContent = ar(Math.round(S.dinar));
+  var onCraft = !!(S.raft || S.mode === 'ship');
+  var hull = Math.round(S.mode === 'ship' && S.voyage ? S.voyage.hp : S.hull);
+  var hb = document.getElementById('hullfill');
+  if (hb) { hb.style.width = Math.max(0, hull) + '%'; hb.parentNode.className = onCraft ? 'on' : ''; }
+  var hw = document.getElementById('hpnum'); if (hw) hw.textContent = ar(hp);
+  var qh = document.getElementById('qhnum'); if (qh) qh.textContent = ar(hull);
+  var ce = document.getElementById('cargo');
+  if (ce) {
+    var ct = cargoTotal();
+    ce.classList.toggle('on', ct > 0);
+    var cn = document.getElementById('cnum'); if (cn) cn.textContent = ct + '/' + CARGOCAP;
+  }
+}
+function damagePlayer(n, why) {
+  if (S.dead) return;
+  S.hp -= n; flashHit();
+  if (navigator.vibrate) navigator.vibrate(22);
+  refreshVitals();
+  if (S.hp <= 0) knockOut(why);
+}
+function damageCraft(n) {
+  S.hull -= n; refreshVitals();
+  if (S.hull <= 0) { S.hull = 0; breakCraft(); }
+}
+function breakCraft() {
+  if (S.mode === 'raft') { S.raft = null; S.mode = 'swim'; setHint('الطوف اتكسر — البحر رمى بك على أقرب ميناء', 6500); washUp(); }
+  else if (S.mode === 'ship') {
+    if (questOn) {
+      var by = (S.quest && S.quest.hurtBy) ? S.quest.hurtBy : 'البحر';
+      questEnd(false, by + ' كسّر المركب قبل ما توصل. البضاعة اللي معاك غرقت، والرحلة خلصت.');
+      S.mode = 'ship';
+      return;
+    }
+    setHint('المركب غرق — البحر رمى بك على أقرب ميناء', 6500); washUp();
+  }
+}
+function washUp() {
+  var K = nearestPort();
+  S.voyage = null; S.mode = 'walk'; S.hull = 100;
+  var lw = landSpot(K);
+  S.px = lw.x; S.pz = lw.z; S.py = groundH(lw.x, lw.z);
+  S.yaw = K.p.yaw; camTargetYaw = S.yaw;
+  refreshVitals();
+}
+function knockOut(why) {
+  if (S.dead) return;
+  S.dead = 1;
+  var lost = Math.round(S.dinar * 0.5);
+  S.dinar = Math.max(0, S.dinar - lost);
+  setHint((why || 'البحر') + ' غلبك — صحيت على الشط وخسرت ' + lost + ' دينار', 7000);
+  washUp();
+  S.hp = 45; S.contraband = 0;
+  refreshVitals();
+  setTimeout(function () { S.dead = 0; }, 1200);
+}
+
+// ---------- pirates ----------
+function killPirate(P) {
+  P.alive = 0; P.wait = 55;
+  SEA.pkills++;
+  var pay = 14 + Math.round(rnd() * 10);
+  if (P.cap) pay = 70;
+  S.dinar += pay; S.contraband += 1;
+  var K = nearPort(S.px, S.pz, 60) || nearestPort();
+  S.standing[K.id] = Math.min(100, S.standing[K.id] + (P.cap ? 12 : 4));
+  if (P.cap) {
+    for (var q = 0; q < KINGDOMS.length; q++) S.standing[KINGDOMS[q].id] = Math.min(100, S.standing[KINGDOMS[q].id] + 6);
+    setHint('قتلت قبطان القراصنة — ' + pay + ' دينار وسمعتك طلعت في كل الممالك', 6000);
+  } else {
+    setHint('صرعت القرصان — ' + pay + ' دينار وبضاعة مسروقة', 4500);
+  }
+  objDone('pirate');
+  if (!P.cap && SEA.pkills >= 4 && !SEA.capUp) {
+    SEA.capUp = 1;
+    var c = makeCaptain(P.x + 6, P.z + 6);
+    PIRATES.push(c);
+    setHint('قبطان القراصنة سمع عنك وطلع بنفسه', 5000);
+  }
+  refreshVitals();
+}
+function updatePirates(dt) {
+  for (var i = 0; i < PIRATES.length; i++) {
+    var P = PIRATES[i];
+    if (!P.alive) {
+      P.wait -= dt;
+      if (P.wait <= 0) {
+        if (P.hunter) { PIRATES.splice(i, 1); i--; continue; }
+        PIRATES[i] = makePirate();
+      }
+      continue;
+    }
+    var d = Math.hypot(S.px - P.x, S.pz - P.z);
+    var safe = nearPort(S.px, S.pz, 26);
+    var sees = atSea() && d < 62 && !safe;
+    // v7: a dhow with a full hold is not outrun by oars — pirates keep up with the ship
+    var chaseSp = S.mode === 'ship' ? 13.4 : (S.mode === 'raft' ? 5.8 : 5.2);
+    if (P.cap) chaseSp += 0.8;
+    if (P.st === 'flee') {
+      var near = null, nd = 1e9;
+      for (var n = 0; n < NAVY.length; n++) { var dd = Math.hypot(NAVY[n].x - P.x, NAVY[n].z - P.z); if (dd < nd) { nd = dd; near = NAVY[n]; } }
+      if (near && nd < 26) steerTo(P, P.x * 2 - near.x, P.z * 2 - near.z, 6.0, dt);
+      else if (nd > 60) P.st = 'patrol';
+      else steerTo(P, P.x * 2 - near.x, P.z * 2 - near.z, 5.0, dt);
+    } else if (P.st === 'board') {
+      if (!atSea() || d > 7 || safe) P.st = 'chase';
+      else {
+        P.cool -= dt;
+        steerTo(P, S.px, S.pz, 1.6, dt);
+        if (P.cool <= 0) {
+          P.cool = 1.25;
+          damagePlayer(6, 'القراصنة');
+          var take = Math.min(4, Math.round(S.dinar));
+          S.dinar -= take;
+          if (S.mode === 'ship') {
+            S.voyage.hp -= 7;
+            if (S.crew) S.crew.hurt += 4;
+            if (S.voyage.hp <= 0) { breakCraft(); return; }
+          } else if (S.mode === 'raft') damageCraft(5);
+          refreshVitals();
+        }
+      }
+    } else if (P.st === 'chase') {
+      if (!sees && d > 78) P.st = 'patrol';
+      else {
+        steerTo(P, S.px, S.pz, chaseSp, dt);
+        if (d < 3.4) { P.st = 'board'; P.cool = 0.5; }
+      }
+    } else {
+      P.ph += dt * 0.3;
+      var cx = Math.cos(P.ph) * 16, cz = Math.sin(P.ph) * 16;
+      steerTo(P, P.x + cx * 0.1, P.z + cz * 0.1, 2.4, dt);
+      if (sees) P.st = 'chase';
+    }
+    keepInSea(P);
+  }
+}
+
+// ---------- navy ----------
+function updateNavy(dt) {
+  for (var i = 0; i < NAVY.length; i++) {
+    var N = NAVY[i], K = N.k;
+    var dpNow = Math.hypot(S.px - N.x, S.pz - N.z);
+    var hostile = S.mode !== 'walk' && ((S.contraband > 0 && dpNow < 46) || S.navyAngry === K.id);
+    var prey = null, pd = 1e9;
+    for (var j = 0; j < PIRATES.length; j++) {
+      var P = PIRATES[j];
+      if (!P.alive || (P.st !== 'chase' && P.st !== 'board')) continue;
+      var d = Math.hypot(P.x - N.x, P.z - N.z);
+      if (d < 80 && d < pd) { pd = d; prey = P; }
+    }
+    if (hostile && S.navyAngry === K.id) {
+      // v7: refusing an inspection has teeth — the galley opens fire, but it
+      // holds its distance and stands down inside any harbour, so you can row out of it
+      N.st = 'attack';
+      var nd = Math.hypot(S.px - N.x, S.pz - N.z) || 1;
+      steerTo(N, S.px - (S.px - N.x) / nd * 17, S.pz - (S.pz - N.z) / nd * 17, 6.9, dt);
+      N.cool -= dt;
+      if (dpNow < 32 && N.cool <= 0) {
+        N.cool = 2.1;
+        if (S.mode === 'ship') {
+          S.voyage.hp -= (questOn ? 7 : 10);
+          if (questOn && S.quest) S.quest.hurtBy = 'القراصنة';
+          if (S.crew) S.crew.hurt += 5;
+          setHint('البحرية بتضرب نار على المركب — اهرب', 2600);
+          if (S.voyage.hp <= 0) { breakCraft(); return; }
+        } else if (S.mode === 'raft') {
+          damageCraft(9); setHint('البحرية بتضرب نار على الطوف — اهرب ناحية الميناء', 2600);
+        } else if (S.mode === 'swim') {
+          damagePlayer(6, 'البحرية');
+        }
+      }
+      if (nearPort(S.px, S.pz, 32)) {
+        S.navyAngry = null; S.navyAngryT = 0; N.asked = 0; N.st = 'patrol';
+        setHint('دخلت الميناء — البحرية وقفت نارها', 4200);
+      } else if (dpNow > 88) {
+        S.navyAngry = null; S.navyAngryT = 0; N.asked = 0;
+        setHint('البحرية سابتك — خلاص بره حدودهم', 3600);
+      }
+    } else if (hostile) {
+      N.st = 'inspect';
+      steerTo(N, S.px, S.pz, 6.2, dt);
+      if (dpNow < 7 && !S.menu && !N.asked) { N.asked = 1; openInspection(K, N); }
+      if (dpNow > 70) N.asked = 0;
+    } else if (prey && S.standing[K.id] > 18) {
+      N.st = 'fight';
+      steerTo(N, prey.x, prey.z, 6.8, dt);
+      N.cool -= dt;
+      if (pd < 9 && N.cool <= 0) {
+        N.cool = 1.4;
+        prey.hp -= 14; SEA.navyHelp++;
+        if (prey.hp <= 0) { killPirate(prey); setHint('البحرية صرعت القرصان بدالك', 4200); }
+        else { prey.st = 'flee'; setHint('البحرية ضربت القراصنة — القرصان هرب', 3800); }
+      }
+    } else {
+      N.st = 'patrol'; N.asked = 0;
+      N.t += dt * 0.28;
+      var r = 24 + Math.sin(N.t * 0.7) * 6;
+      steerTo(N, K.p.mx + Math.cos(N.t) * r, K.p.mz + Math.sin(N.t) * r, 3.4, dt);
+    }
+    keepInSea(N);
+  }
+}
+
+// ---------- sea monsters ----------
+function killMonster(M) {
+  M.alive = 0; M.wait = 80;
+  SEA.mkills++;
+  SEA.killed[M.type] = (SEA.killed[M.type] || 0) + 1;
+  var pay = M.type === 'serp' ? 55 : (M.type === 'octo' ? 34 : 18);
+  S.dinar += pay;
+  for (var i = 0; i < KINGDOMS.length; i++) S.standing[KINGDOMS[i].id] = Math.min(100, S.standing[KINGDOMS[i].id] + 3);
+  setHint('قتلت وحش البحر — ' + pay + ' دينار من الغنيمة', 5000);
+  objDone('monster');
+  refreshVitals();
+}
+function updateMonsters(dt) {
+  for (var i = 0; i < MON.length; i++) {
+    var M = MON[i];
+    if (!M.alive) { M.wait -= dt; if (M.wait <= 0) MON[i] = M.type === 'serp' ? makeSerpent() : (M.type === 'octo' ? makeOcto() : makeShark()); continue; }
+    var d = Math.hypot(S.px - M.x, S.pz - M.z);
+    if (M.type === 'serp') {
+      M.y = 0.62 + Math.sin(S.t * 1.4 + M.ph) * 0.34;
+      var sees = atSea() && d < 40 && !nearPort(S.px, S.pz, 24);
+      if (M.st === 'charge') {
+        if (d > 6.5) steerTo(M, S.px, S.pz, 5.4, dt);
+        else { var away = Math.atan2(M.x - S.px, M.z - S.pz) + Math.PI * 0.5; steerTo(M, M.x + Math.sin(away) * 6, M.z + Math.cos(away) * 6, 3.4, dt); }
+        M.cool -= dt;
+        if (d < 6.5 && M.cool <= 0) {
+          M.cool = 2.6;
+          if (S.mode === 'raft') { damageCraft(18); setHint('التنين ضرب الطوف — الطوف بيتكسر', 3200); }
+          else if (S.mode === 'ship') { S.voyage.hp -= (questOn ? 9 : 16); if (questOn && S.quest) S.quest.hurtBy = 'التنين'; setHint('التنين ضرب المركب', 3200); if (S.voyage.hp <= 0) { breakCraft(); return; } }
+          else damagePlayer(14, 'تنين البحر');
+          var ang = Math.atan2(S.px - M.x, S.pz - M.z);
+          if (S.mode === 'raft') { S.raft.x += Math.sin(ang) * 2.4; S.raft.z += Math.cos(ang) * 2.4; }
+        }
+        if (!sees && (d > 70 || !atSea())) M.st = 'patrol';
+      } else {
+        M.ph += dt * 0.22;
+        steerTo(M, M.x + Math.cos(M.ph) * 20, M.z + Math.sin(M.ph) * 20, 2.6, dt);
+        if (sees) M.st = 'charge';
+      }
+    } else if (M.type === 'shark') {
+      var inWater = (S.mode === 'swim') && groundH(S.px, S.pz) < -2.2;
+      var ds = d;
+      if (inWater && ds < 30) {
+        M.st = 'hunt';
+        steerTo(M, S.px, S.pz, 6.4, dt);
+        M.cool -= dt;
+        if (ds < 2.6 && M.cool <= 0) { M.cool = 2.2; damagePlayer(9, 'القرش'); setHint('قرش عضّك — اطلع من المية', 3200); }
+      } else {
+        M.ph += dt * 0.4;
+        steerTo(M, M.x + Math.cos(M.ph) * 14, M.z + Math.sin(M.ph) * 14, 3.2, dt);
+      }
+      M.y = Math.max(groundH(M.x, M.z) + 1.0, -1.9);
+    } else {
+      M.cool -= dt;
+      var grab = S.mode === 'dive' && d < 13;
+      if (grab) {
+        steerTo(M, S.px, S.pz, 1.9, dt);
+        if (d < 3.4) {
+          S.breath = Math.max(0, S.breath - dt * 0.11);
+          if (M.cool <= 0) { M.cool = 1.5; damagePlayer(5, 'الأخطبوط'); setHint('الأخطبوط ماسك فيك — اضربه وانزل بعيد', 2600); }
+        }
+      } else {
+        M.yaw = Math.sin(S.t * 0.5 + M.ph) * 0.5;
+      }
+    }
+    if (M.type !== 'octo') keepInSea(M);
+  }
+}
+
+// ---------- player strike ----------
+function nearestThreat() {
+  var best = null, bd = 5.4, i, d;
+  for (i = 0; i < PIRATES.length; i++) {
+    var P = PIRATES[i];
+    if (!P.alive) continue;
+    d = Math.hypot(S.px - P.x, S.pz - P.z);
+    if (d < bd) { bd = d; best = P; }
+  }
+  for (i = 0; i < MON.length; i++) {
+    var M = MON[i];
+    if (!M.alive) continue;
+    d = Math.hypot(S.px - M.x, S.pz - M.z);
+    var lim = M.type === 'serp' ? 6.2 : 5.0;
+    if (d < lim && d < bd) { bd = d; best = M; }
+  }
+  return best;
+}
+function strike() {
+  if (S.strikeT > 0 || S.dialog || S.menu) return;
+  S.strikeT = 0.48;
+  S.swing = 1;
+  if (navigator.vibrate) navigator.vibrate(12);
+  var t = nearestThreat();
+  if (!t) { setHint('مفيش حاجة قدامك', 900); return; }
+  var dmg = S.harpoon ? 20 : 11;
+  t.hp -= dmg;
+  flashHit();
+  if (t.hp <= 0) {
+    if (t.kind === 'pirate') killPirate(t);
+    else killMonster(t);
+  } else {
+    setHint(t.kind === 'pirate' ? 'ضربة! القرصان لسه واقف' : 'ضربة! الوحش لسه حي', 1400);
+  }
+}
+
+// ---------- menus ----------
+var RES_AR = { wood: 'خشب', stone: 'حجر', fibre: 'ليف' };
+var PASS_COST = 30, JOB_NEED = 4;
+
+function openMenu(title, sub, opts, cloth) {
+  S.menu = { opts: opts };
+  document.getElementById('mtitle').textContent = title;
+  document.getElementById('msub').textContent = sub || '';
+  var flag = document.getElementById('mflag');
+  flag.style.background = cloth ? 'rgb(' + Math.round(cloth[0] * 255) + ',' + Math.round(cloth[1] * 255) + ',' + Math.round(cloth[2] * 255) + ')' : 'rgba(226,214,192,.4)';
+  var box = document.getElementById('mopts');
+  box.innerHTML = '';
+  for (var i = 0; i < opts.length; i++) {
+    (function (o) {
+      var b = document.createElement('button');
+      b.className = 'mopt' + (o.dis ? ' dis' : '') + (o.hot && !o.dis ? ' hot' : '');
+      var l = document.createElement('span'); l.className = 'ol'; l.textContent = o.label;
+      b.appendChild(l);
+      if (o.sub) { var s = document.createElement('span'); s.className = 'os'; s.textContent = o.sub; b.appendChild(s); }
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (o.dis) return; o.fn(); });
+      box.appendChild(b);
+    })(opts[i]);
+  }
+  document.getElementById('menu').classList.add('on');
+  var hud = document.querySelector('.hud'); if (hud) hud.classList.add('talking');
+}
+function closeMenu() {
+  S.menu = null;
+  document.getElementById('menu').classList.remove('on');
+  var hud = document.querySelector('.hud'); if (hud && !S.dialog) hud.classList.remove('talking');
+}
+document.getElementById('mclose').addEventListener('click', function (e) { e.preventDefault(); closeMenu(); });
+
+// ---------- trade ----------
+function bestMarket(g, skipId) {
+  var best = null;
+  for (var i = 0; i < KINGDOMS.length; i++) {
+    var K2 = KINGDOMS[i];
+    if (K2.id === skipId || K2.wants !== g) continue;
+    var p = sellPrice(K2, g);
+    if (!best || p > best.p) best = { k: K2, p: p };
+  }
+  return best;
+}
+function openTrade(K) {
+  var opts = [], i, tot = cargoTotal();
+  var sp = K.sells, bp = buyPrice(K, sp), mk = bestMarket(sp, K.id);
+  opts.push({
+    label: 'اشتري ' + GOODS[sp].name + ' — ' + bp + ' دينار',
+    sub: tot >= CARGOCAP ? 'المركب مليان' : (mk ? 'بتتباع في ' + mk.k.name + ' بـ ' + mk.p + ' دينار' : 'بتتباع في ممالك تانية'),
+    hot: true, dis: S.dinar < bp || tot >= CARGOCAP,
+    fn: function () { S.dinar -= bp; S.cargo[sp]++; refreshVitals(); openTrade(K); }
+  });
+  for (i = 0; i < GKEYS.length; i++) {
+    (function (g) {
+      if (S.cargo[g] <= 0) return;
+      var p = sellPrice(K, g), want = K.wants === g;
+      opts.push({
+        label: 'بيع ' + S.cargo[g] + ' ' + GOODS[g].name + ' — ' + (S.cargo[g] * p) + ' دينار',
+        sub: want ? 'مملكة بتطلبها · سعر عالي' : 'سعر عادي', hot: want,
+        fn: function () {
+          S.dinar += S.cargo[g] * p; S.cargo[g] = 0;
+          S.standing[K.id] = Math.min(100, S.standing[K.id] + 2);
+          refreshVitals();
+          if (want) { objDone('trade'); setHint('بيعة كسبانة — سمعتك عند ' + K.name + ' طلعت', 4200); }
+          openTrade(K);
+        }
+      });
+    })(GKEYS[i]);
+  }
+  var raw = [['wood', 'خشب', 3], ['stone', 'حجر', 4], ['fibre', 'ليف', 2]];
+  for (i = 0; i < raw.length; i++) {
+    (function (r) {
+      if (S[r[0]] <= 0) return;
+      opts.push({
+        label: 'بيع ' + S[r[0]] + ' ' + r[1] + ' — ' + (S[r[0]] * r[2]) + ' دينار', sub: 'مواد خام',
+        fn: function () { S.dinar += S[r[0]] * r[2]; S[r[0]] = 0; refreshHud(); refreshVitals(); openTrade(K); }
+      });
+    })(raw[i]);
+  }
+  if (S.contraband > 0) {
+    opts.push({
+      label: 'بيع البضاعة المسروقة (' + S.contraband + ') — ' + (S.contraband * 18) + ' دينار',
+      sub: 'مش بيسأل — بس البحرية لو شافتك هتغرمك', hot: true,
+      fn: function () { S.dinar += S.contraband * 18; S.contraband = 0; refreshVitals(); closeMenu(); setHint('بعت المسروق — البحرية لو شافتك هتغرمك', 5000); }
+    });
+  }
+  opts.push({ label: 'رجوع', fn: function () { openMerchant(K); } });
+  openMenu('تجارة — ' + K.name, 'الحمولة ' + tot + '/' + CARGOCAP + ' · معاك ' + Math.round(S.dinar) + ' دينار', opts, K.cloth);
+}
+
+// ---------- bounty board ----------
+var BOUNTIES = [
+  { mon: 'serp', name: 'تنين البحر', pay: 90 },
+  { mon: 'octo', name: 'الأخطبوط العملاق', pay: 55 },
+  { mon: 'shark', name: 'القرش', pay: 30 }
+];
+function openBounty(K) {
+  var opts = [], i;
+  for (i = 0; i < BOUNTIES.length; i++) {
+    (function (B) {
+      var killed = SEA.killed[B.mon] || 0, claimed = S.claimed[B.mon] || 0;
+      var ready = killed > claimed;
+      opts.push({
+        label: (ready ? 'اقبض مكافأة ' : 'مطلوب: ') + B.name + ' — ' + B.pay + ' دينار',
+        sub: ready ? 'قتلته · البحرية بتدفع' : (killed > 0 ? 'مقتول — استلمت قبل كده' : 'لسه ما قتلتوش'),
+        hot: ready, dis: !ready,
+        fn: function () {
+          if (!ready) return;
+          S.claimed[B.mon] = killed;
+          S.dinar += B.pay;
+          for (var q = 0; q < KINGDOMS.length; q++) S.standing[KINGDOMS[q].id] = Math.min(100, S.standing[KINGDOMS[q].id] + 4);
+          refreshVitals();
+          setHint('قبضت ' + B.pay + ' دينار مكافأة ' + B.name, 4500);
+          openBounty(K);
+        }
+      });
+    })(BOUNTIES[i]);
+  }
+  opts.push({ label: 'رجوع', fn: function () { openMerchant(K); } });
+  openMenu('لوحة المكافآت — ' + K.name, 'الوحوش اللي في البحر عليها فلوس', opts, K.cloth);
+}
+
+// ---------- merchant ----------
+function jobFor(K, K2) { return S.job && S.job.k === K.id && S.job.to === K2.id ? S.job : null; }
+
+function openMerchant(K) {
+  var opts = [];
+  var j = S.job && S.job.k === K.id ? S.job : null;
+  if (j && S[j.res] >= j.need) {
+    var to = KING[j.to];
+    opts.push({
+      label: 'سلّم ' + j.need + ' ' + RES_AR[j.res] + ' واركب', sub: 'السفر لـ ' + to.name + ' + 10 دينار', hot: true,
+      fn: function () {
+        S[j.res] -= j.need; S.dinar += 10; S.job = null;
+        refreshHud(); refreshVitals();
+        startVoyage(K, to);
+      }
+    });
+  } else if (j) {
+    opts.push({ label: 'لسه محتاج ' + j.need + ' ' + RES_AR[j.res], sub: 'معاك ' + S[j.res], dis: true, fn: function () { } });
+  }
+  opts.push({ label: 'سافر معايا لمملكة تانية', sub: 'بفلوس أو بالشغل', hot: !j, fn: function () { openDest(K); } });
+  opts.push({
+    label: 'تجارة', sub: 'بضاعة ' + cargoTotal() + '/' + CARGOCAP + ' · ' + GOODS[K.sells].name + ' من هنا' + (S.contraband ? ' · مسروق ' + S.contraband : ''),
+    fn: function () { openTrade(K); }
+  });
+  opts.push({ label: 'اشتري عُدّة', sub: 'رمح · مؤونة · تصليح الطوف', fn: function () { openBuy(K); } });
+  opts.push({ label: 'لوحة المكافآت', sub: 'فلوس على وحوش البحر', fn: function () { openBounty(K); } });
+  opts.push({ label: 'أخبار البحر', sub: 'قراصنة وبحرية ووحوش', fn: function () { openNews(K); } });
+  openMenu('التاجر ' + K.mer + ' — ميناء ' + K.name,
+    'سمعتك عند ' + K.name + ': ' + Math.round(S.standing[K.id]) + '/100 · معاك ' + Math.round(S.dinar) + ' دينار', opts, K.cloth);
+}
+
+function openDest(K) {
+  var opts = [];
+  for (var i = 0; i < KINGDOMS.length; i++) {
+    (function (K2) {
+      if (K2.id === K.id) return;
+      var blocked = S.standing[K2.id] < 16;
+      var rich = S.dinar >= PASS_COST;
+      opts.push({
+        label: K2.name, sub: blocked ? 'البحرية هناك مش هتقبلك' : (rich ? PASS_COST + ' دينار' : 'مش معاك فلوس — اشتغل'),
+        dis: blocked, fn: function () { offerPassage(K, K2); }
+      });
+    })(KINGDOMS[i]);
+  }
+  opts.push({ label: 'رجوع', fn: function () { openMerchant(K); } });
+  openMenu('نسافر فين؟', 'من ميناء ' + K.name, opts, K.cloth);
+}
+
+function offerPassage(K, K2) {
+  var opts = [];
+  var j = jobFor(K, K2);
+  if (S.dinar >= PASS_COST) {
+    opts.push({
+      label: 'ادفع ' + PASS_COST + ' دينار', sub: 'سفر مباشر لـ ' + K2.name, hot: true,
+      fn: function () { S.dinar -= PASS_COST; refreshVitals(); startVoyage(K, K2); }
+    });
+  }
+  if (j && S[j.res] >= j.need) {
+    opts.push({
+      label: 'سلّم ' + j.need + ' ' + RES_AR[j.res] + ' واركب', sub: 'شغل بدل الفلوس + 10 دينار', hot: true,
+      fn: function () { S[j.res] -= j.need; S.dinar += 10; S.job = null; refreshHud(); refreshVitals(); startVoyage(K, K2); }
+    });
+  } else {
+    opts.push({
+      label: 'اشتغل بدل الفلوس', sub: 'هات ' + JOB_NEED + ' ' + RES_AR[K.work] + ' من الجزيرة دي',
+      fn: function () {
+        S.job = { k: K.id, to: K2.id, res: K.work, need: JOB_NEED };
+        closeMenu();
+        setHint('التاجر ' + K.mer + ' طلب ' + JOB_NEED + ' ' + RES_AR[K.work] + ' — اجمعهم وارجع له', 7000);
+      }
+    });
+  }
+  opts.push({
+    label: 'اشتغل طاقم بدل الفلوس', sub: 'أجر ' + CREW_BASE + ' دينار لما نوصل — التاجر بيكلّفك بشغل في الطريق',
+    fn: function () { startVoyage(K, K2, 1); }
+  });
+  opts.push({ label: 'رجوع', fn: function () { openDest(K); } });
+  openMenu('السفر لـ ' + K2.name, 'معاك ' + Math.round(S.dinar) + ' دينار', opts, K.cloth);
+}
+
+function openSell(K) {
+  var opts = [], rates = [['wood', 'خشب', 3], ['stone', 'حجر', 4], ['fibre', 'ليف', 2]];
+  for (var i = 0; i < rates.length; i++) {
+    (function (r) {
+      if (S[r[0]] <= 0) return;
+      opts.push({
+        label: 'بيع ' + S[r[0]] + ' ' + r[1], sub: (S[r[0]] * r[2]) + ' دينار',
+        fn: function () { S.dinar += S[r[0]] * r[2]; S[r[0]] = 0; S.standing[K.id] = Math.min(100, S.standing[K.id] + 1); refreshHud(); refreshVitals(); openSell(K); }
+      });
+    })(rates[i]);
+  }
+  if (S.contraband > 0) {
+    opts.push({
+      label: 'بيع البضاعة المسروقة (' + S.contraband + ')', sub: (S.contraband * 18) + ' دينار — مش بيسأل', hot: true,
+      fn: function () { S.dinar += S.contraband * 18; S.contraband = 0; refreshVitals(); closeMenu(); setHint('بعت المسروق — البحرية لو شافتك هتغرمك', 5000); }
+    });
+  }
+  if (!opts.length) opts.push({ label: 'معاكش حاجة تتبيع', dis: true, fn: function () { } });
+  opts.push({ label: 'رجوع', fn: function () { openMerchant(K); } });
+  openMenu('بضاعة — ' + K.name, 'معاك ' + Math.round(S.dinar) + ' دينار', opts, K.cloth);
+}
+
+function openBuy(K) {
+  var opts = [
+    {
+      label: S.harpoon ? 'الرمح معاك' : 'رمح صيد', sub: S.harpoon ? 'ضربتك بقت قوية' : '35 دينار — الضربة بتبقى ضعفين',
+      dis: !!S.harpoon || S.dinar < 35, hot: !S.harpoon,
+      fn: function () { S.dinar -= 35; S.harpoon = 1; refreshVitals(); closeMenu(); setHint('معاك رمح — اقدر تواجه القراصنة والوحوش', 4500); }
+    },
+    {
+      label: 'مؤونة وراحة', sub: '15 دينار — صحة كاملة', dis: S.dinar < 15 || S.hp >= 100,
+      fn: function () { S.dinar -= 15; S.hp = 100; refreshVitals(); closeMenu(); setHint('صحتك رجعت كاملة', 3000); }
+    },
+    {
+      label: 'تصليح الطوف', sub: '12 دينار', dis: S.dinar < 12 || !S.raft || S.hull >= 100,
+      fn: function () { S.dinar -= 12; S.hull = 100; refreshVitals(); closeMenu(); setHint('نجّار الميناء صلّح الطوف', 3200); }
+    }
+  ];
+  opts.push({ label: 'رجوع', fn: function () { openMerchant(K); } });
+  openMenu('عُدّة — ' + K.name, 'معاك ' + Math.round(S.dinar) + ' دينار', opts, K.cloth);
+}
+
+var NEWS = [
+  'القراصنة بيلفّوا في المية العميقة بين الممالك. لو شافوك على طوف، هيركّبوك.',
+  'بحرية سايس بتحمي الطريق اللي جنبها، وبتفتش أي حد معاه بضاعة مش قانونية.',
+  'في تنين بحر بيتحرك بين الممالك. متقربش منه وإنت على طوف لوحدك.',
+  'القرش بيحب اللي يعوم في المية العميقة. خليك في الشط أو على الطوف.',
+  'الأخطبوط ساكن في المدينة الغرقانة. بيشد الغواص وينزّل نفسه.',
+  'لو سمعتك وحشة عند مملكة، تاجرها مش هيوديك هناك. سلّم بضايع وارفع سمعتك.'
+];
+function openNews(K) {
+  var t = NEWS[Math.floor(rnd() * NEWS.length)];
+  openMenu('أخبار البحر — ' + K.name, t, [{ label: 'تمام', fn: function () { openMerchant(K); } }], K.cloth);
+}
+
+// ---------- navy inspection ----------
+function openInspection(K, N) {
+  openMenu('تفتيش البحرية — ' + K.name,
+    'البحرية لقت معاك بضاعة مسروقة. الغرامة ' + PASS_COST + ' دينار، والبضاعة بتتسحب.',
+    [
+      {
+        label: 'ادفع الغرامة', sub: PASS_COST + ' دينار', dis: S.dinar < PASS_COST, hot: true,
+        fn: function () {
+          S.dinar -= PASS_COST; S.contraband = 0; SEA.fines++;
+          S.standing[K.id] = Math.max(0, S.standing[K.id] - 5);
+          refreshVitals(); closeMenu(); setHint('دفعت الغرامة — البحرية سابتك تمشي', 4500);
+        }
+      },
+      {
+        label: 'ارفض التفتيش', sub: 'البحرية هتفتح عليك نار',
+        fn: function () {
+          S.standing[K.id] = Math.max(0, S.standing[K.id] - 14);
+          S.navyAngry = K.id; S.navyAngryT = 60;
+          N.asked = 1; N.st = 'attack'; N.cool = 1.0;
+          closeMenu(); setHint('رفضت التفتيش — البحرية فتحت عليك نار، اهرب', 4500);
+          if (navigator.vibrate) navigator.vibrate([20, 50, 20]);
+        }
+      }
+    ], K.cloth);
+}
+
+// ---------- voyage ----------
+function landSpot(K) {
+  var p = K.p;
+  return { x: p.sx - p.dx * 2.4 + p.dz * 0.9, z: p.sz - p.dz * 2.4 - p.dx * 0.9 };
+}
+function startVoyage(K, K2, asCrew) {
+  var route = ROUTES[K.id + '>' + K2.id] || seaRoute(K, K2);
+  S.voyage = { from: K, to: K2, route: route, i: 0, x: K.p.mx, z: K.p.mz, yaw: Math.atan2(K2.p.mx - K.p.mx, K2.p.mz - K.p.mz), hp: 100, t: 0 };
+  S.mode = 'ship'; S.px = S.voyage.x; S.pz = S.voyage.z; S.py = 1.2;
+  S.job = null; S.hull = 100; S.breath = 1;
+  S.crew = asCrew ? { from: K.id, to: K2.id, bonus: 0, hurt: 0, t: 5 + rnd() * 4, call: 0 } : null;
+  camTargetYaw = S.voyage.yaw;
+  closeMenu();
+  SEA.voyages++;
+  // v7: a voyage is not a cutscene — pirates work the deep water on the way
+  if (rnd() < 0.65) huntPirate(route, 0.35 + rnd() * 0.35);
+  if (rnd() < 0.30) {
+    var mid = route[Math.min(route.length - 1, Math.max(0, route.length - 2))];
+    MON.push({ type: 'serp', x: mid[0] + 12, z: mid[1] + 12, y: 0.2, yaw: 0, hp: 95, max: 95, st: 'patrol', cool: 0, ph: rnd() * 6.28, alive: 1, kind: 'mon' });
+  }
+  setHint(asCrew ? 'إنت طاقم في مركب ' + K.mer + ' — اشتغل في الطريق وهتاخد أجرك' : 'إنت على مركب التاجر ' + K.mer + ' في الطريق لـ ' + K2.name, 6000);
+  if (navigator.vibrate) navigator.vibrate([14, 40, 14]);
+  refreshVitals();
+}
+function arrivePort() {
+  var V = S.voyage, K = V.to;
+  S.voyage = null; S.mode = 'walk';
+  var ls = landSpot(K);
+  S.px = ls.x; S.pz = ls.z; S.py = groundH(ls.x, ls.z);
+  var mer = null;
+  for (var mi = 0; mi < NPCS.length; mi++) if (NPCS[mi].id === 'mer_' + K.id) mer = NPCS[mi];
+  S.yaw = mer ? Math.atan2(mer.x - S.px, mer.z - S.pz) : K.p.yaw + Math.PI;
+  camTargetYaw = S.yaw;
+  S.standing[K.id] = Math.min(100, S.standing[K.id] + 6);
+  if (S.raft) {
+    S.raft.x = K.p.mx - Math.sin(K.p.yaw) * 3.2;
+    S.raft.z = K.p.mz - Math.cos(K.p.yaw) * 3.2;
+    S.raft.boarded = false;
+  }
+  objDone('sail');
+  var payline = '';
+  if (S.crew) {
+    var pay = Math.max(8, CREW_BASE + S.crew.bonus - S.crew.hurt);
+    S.dinar += pay;
+    payline = ' · قبضت ' + pay + ' دينار أجر الطاقم';
+    S.crew = null;
+  }
+  setHint('وصلت ميناء ' + K.name + payline + ' — كلم التاجر ' + K.mer, 6500);
+  if (navigator.vibrate) navigator.vibrate([16, 50, 16]);
+  refreshVitals();
+}
+function updateVoyage(dt) {
+  var V = S.voyage;
+  if (!V) return;
+  V.t += dt;
+  if (questOn) {
+    var sp = 11.5, turn = 0;
+    if (S.goto) { S.quest.tx = S.goto.x; S.quest.tz = S.goto.z; }
+    if (S.quest.tx != null && Math.hypot(S.quest.tx - V.x, S.quest.tz - V.z) < 5.5) { S.quest.tx = null; S.quest.tz = null; }
+    if (stick.active && Math.abs(stick.dx) > 0.12) { turn = -stick.dx; S.quest.tx = null; S.quest.tz = null; }
+    else if (S.quest.tx != null) {
+      var gy = Math.atan2(S.quest.tx - V.x, S.quest.tz - V.z);
+      var dy = gy - V.yaw;
+      while (dy > Math.PI) dy -= Math.PI * 2;
+      while (dy < -Math.PI) dy += Math.PI * 2;
+      turn = Math.max(-1, Math.min(1, dy * 1.9));
+    }
+    V.yaw += turn * dt * 1.45;
+    V.x += Math.sin(V.yaw) * sp * dt;
+    V.z += Math.cos(V.yaw) * sp * dt;
+    if (groundH(V.x, V.z) > -1.2) { V.x -= Math.sin(V.yaw) * sp * dt * 1.6; V.z -= Math.cos(V.yaw) * sp * dt * 1.6; }
+    S.px = V.x; S.pz = V.z; S.py = waveH(V.x, V.z, S.t) + 1.1;
+    S.yaw = V.yaw; camTargetYaw = V.yaw;
+    S.step += sp * dt * 1.4;
+    if (V.hp < 100) V.hp = Math.min(100, V.hp + dt * 2.2);
+    questTick(dt);
+    return;
+  }
+  var wp = V.route[V.i];
+  var dx = wp[0] - V.x, dz = wp[1] - V.z, d = Math.hypot(dx, dz);
+  if (d < 1.7) {
+    V.i++;
+    if (V.i >= V.route.length) { arrivePort(); return; }
+    wp = V.route[V.i]; dx = wp[0] - V.x; dz = wp[1] - V.z; d = Math.hypot(dx, dz) || 1;
+  }
+  var sp = 12.5;
+  V.x += dx / d * sp * dt; V.z += dz / d * sp * dt;
+  V.yaw = angLerp(V.yaw, Math.atan2(dx, dz), 1 - Math.pow(0.05, dt));
+  S.px = V.x; S.pz = V.z; S.py = waveH(V.x, V.z, S.t) + 1.1;
+  S.yaw = V.yaw; camTargetYaw = V.yaw;
+  S.step += sp * dt * 1.4;
+  if (V.hp < 100) V.hp = Math.min(100, V.hp + dt * 1.6);
+  if (S.crew) {
+    if (S.crew.call > 0) {
+      S.crew.call -= dt;
+      if (S.crew.call <= 0) { S.crew.bonus = Math.max(0, S.crew.bonus - 3); setHint('سيبت الحبل — التاجر زعل', 2200); }
+    } else {
+      S.crew.t -= dt;
+      if (S.crew.t <= 0) {
+        S.crew.call = 3.0; S.crew.t = 8 + rnd() * 5;
+        setHint('التاجر بيقول: اشد الحبل!', 2600);
+        if (navigator.vibrate) navigator.vibrate(12);
+      }
+    }
+  }
+}
+function crewPull() {
+  if (!S.crew || S.crew.call <= 0) return;
+  S.crew.call = 0; S.crew.bonus += 5;
+  setHint('شغلك عاجب التاجر (+5 دينار)', 1800);
+  if (navigator.vibrate) navigator.vibrate(10);
+}
+
+// ---------- per-frame sea update ----------
+function updateSea(dt) {
+  if (S.strikeT > 0) S.strikeT -= dt;
+  if (S.swing > 0) S.swing = Math.max(0, S.swing - dt * 3.2);
+  if (S.hitFlash > 0) {
+    S.hitFlash -= dt;
+    if (S.hitFlash <= 0) document.getElementById('flash').classList.remove('on');
+  }
+  if (S.navyAngryT > 0) { S.navyAngryT -= dt; if (S.navyAngryT <= 0) { S.navyAngry = null; } }
+  updateVoyage(dt);
+  updatePirates(dt);
+  updateNavy(dt);
+  updateMonsters(dt);
+  // kingdom banner
+  var K = nearPort(S.px, S.pz, 44);
+  var tag = document.getElementById('kingtag');
+  if (K) {
+    document.getElementById('kname').textContent = K.name + ' · ' + Math.round(S.standing[K.id]);
+    tag.classList.add('on');
+  } else tag.classList.remove('on');
+  if (S.hp < 100) S.hp = Math.min(100, S.hp + dt * 0.35);
+  updateThreat(dt);
+  refreshVitals();
+}
+
+// ---------- threat readout ----------
+var THREAT_EL = null, THREAT_NAME = null, THREAT_FILL = null, THREAT_CAP = null;
+function threatOf() {
+  var onWater = atSea() || S.mode === 'dive';
+  if (!onWater) return null;
+  var best = null, bd = 1e9, i, d;
+  for (i = 0; i < PIRATES.length; i++) {
+    var P = PIRATES[i];
+    if (!P.alive) continue;
+    d = Math.hypot(S.px - P.x, S.pz - P.z);
+    if (d > 72) continue;
+    if ((P.st === 'chase' || P.st === 'board') && d < bd) {
+      bd = d; best = { o: P, name: P.cap ? 'قبطان القراصنة' : 'قراصنة', d: d };
+    }
+  }
+  for (i = 0; i < MON.length; i++) {
+    var M = MON[i];
+    if (!M.alive) continue;
+    d = Math.hypot(S.px - M.x, S.pz - M.z);
+    if (d > 58) continue;
+    var hunt = (M.type === 'serp' && M.st === 'charge') || (M.type === 'shark' && M.st === 'hunt') ||
+      (M.type === 'octo' && S.mode === 'dive' && d < 14);
+    if (hunt && d < bd) {
+      bd = d;
+      best = { o: M, name: M.type === 'serp' ? 'تنين البحر' : (M.type === 'shark' ? 'قرش' : 'الأخطبوط'), d: d };
+    }
+  }
+  return best;
+}
+function updateThreat(dt) {
+  S.threatT -= dt;
+  if (S.threatT > 0) return;
+  S.threatT = 0.2;
+  if (!THREAT_EL) {
+    THREAT_EL = document.getElementById('threat');
+    THREAT_NAME = document.getElementById('tname');
+    THREAT_FILL = document.getElementById('tfill');
+    THREAT_CAP = document.getElementById('tcap');
+  }
+  var t = threatOf();
+  if (!t) { THREAT_EL.classList.remove('on'); return; }
+  THREAT_EL.classList.add('on');
+  THREAT_NAME.textContent = t.name + ' · على بعد ' + ar(Math.round(t.d)) + 'م';
+  var cap = t.name.indexOf('قراصن') >= 0 ? 'صحة القراصنة' : (t.name.indexOf('قبطان') >= 0 ? 'صحة القبطان' : (t.name.indexOf('تنين') >= 0 ? 'صحة التنين' : (t.name.indexOf('قرش') >= 0 ? 'صحة القرش' : (t.name.indexOf('خطبوط') >= 0 ? 'صحة الأخطبوط' : 'صحته'))));
+  if (THREAT_CAP) THREAT_CAP.textContent = cap;
+  var mx = t.o.max || 100;
+  THREAT_FILL.style.width = Math.max(0, Math.min(100, Math.round(t.o.hp / mx * 100))) + '%';
+}
+
+// ---------- drawing ----------
+function drawSea() {
+  var i;
+  for (i = 0; i < KINGDOMS.length; i++) {
+    var K = KINGDOMS[i];
+    if (Math.hypot(K.p.mx - S.px, K.p.mz - S.pz) < 150) drawLit(K.mesh, IDENT, true);
+  }
+  for (i = 0; i < PIRATES.length; i++) {
+    var P = PIRATES[i];
+    if (!P.alive || Math.hypot(P.x - S.px, P.z - S.pz) > 110) continue;
+    var py = waveH(P.x, P.z, S.t);
+    drawLit(pirateVBO, chain(T(P.x, py, P.z), Ry(P.yaw), Rx(Math.sin(S.t * 1.6 + P.ph) * 0.05), Sc(P.cap ? 1.45 : 1)), false);
+  }
+  for (i = 0; i < NAVY.length; i++) {
+    var N = NAVY[i];
+    if (Math.hypot(N.x - S.px, N.z - S.pz) > 110) continue;
+    var ny = waveH(N.x, N.z, S.t);
+    drawLit(navyVBO, chain(T(N.x, ny, N.z), Ry(N.yaw), Rx(Math.sin(S.t * 1.2 + i) * 0.035)), false);
+  }
+  if (S.voyage) {
+    var V = S.voyage, vy = waveH(V.x, V.z, S.t);
+    drawLit(merchVBO, chain(T(V.x, vy, V.z), Ry(V.yaw), Rx(Math.sin(S.t * 1.1) * 0.04)), false);
+  }
+  for (i = 0; i < MON.length; i++) {
+    var M = MON[i];
+    if (!M.alive || Math.hypot(M.x - S.px, M.z - S.pz) > (M.type === 'serp' ? 72 : 100)) continue;
+    if (M.type === 'serp') {
+      var sTop = (Math.hypot(M.x - S.px, M.z - S.pz) > 40) ? 3 : 7;
+      for (var s = sTop; s >= 0; s--) {
+        var t = s * 0.72;
+        var bx = M.x - Math.sin(M.yaw) * t, bz = M.z - Math.cos(M.yaw) * t;
+        var wig = Math.sin(S.t * 2.3 - s * 0.85) * (0.25 + s * 0.24);
+        var px = bx + Math.cos(M.yaw) * wig, pz = bz - Math.sin(M.yaw) * wig;
+        var yy = M.y + Math.sin(S.t * 1.7 - s * 0.7) * 0.16 - s * 0.02;
+        var arch = 0.55 + Math.sin(S.t * 1.2 - s * 0.55) * 0.34 - s * 0.03;
+        if (s === 0) drawLit(serpHeadVBO, chain(T(px, yy + arch, pz), Ry(M.yaw), Sc(1.55)), false);
+        else drawLit(serpSegVBO, chain(T(px, yy + arch, pz), Ry(M.yaw), Sc((0.80 - s * 0.045) * 1.5)), false);
+      }
+    } else if (M.type === 'shark') {
+      drawLit(sharkVBO, chain(T(M.x, M.y, M.z), Ry(M.yaw), Rx(Math.sin(S.t * 3 + M.ph) * 0.12)), false);
+    } else {
+      var by = M.y + Math.sin(S.t * 0.9 + M.ph) * 0.12;
+      drawLit(octoBodyVBO, chain(T(M.x, by, M.z), Ry(M.yaw), Sc(1.0)), false);
+      for (var k2 = 0; k2 < 6; k2++) {
+        var a = k2 / 6 * 6.2832 + Math.sin(S.t * 0.7 + k2) * 0.25;
+        drawLit(octoTentVBO, chain(T(M.x, by, M.z), Ry(a), Rx(0.5 + Math.sin(S.t * 1.3 + k2) * 0.22)), false);
+      }
+    }
+  }
+  if (S.mode !== 'dive') {
+    // sails on the horizon: the sea keeps going after the frame
+    for (var fs = 0; fs < 5; fs++) {
+      var fang = fs * 1.32 + S.t * 0.012, frad = 150 + fs * 17;
+      var fx = S.px + Math.cos(fang) * frad, fz = S.pz + Math.sin(fang) * frad;
+      if (groundH(fx, fz) > -2.5) continue;
+      drawLit(merchVBO, chain(T(fx, waveH(fx, fz, S.t), fz), Ry(fang + 1.35), Sc(2.4)), false);
+    }
+    // gulls that follow a boat at sea
+    if (S.mode === 'ship' && S.voyage) {
+      for (var gg = 0; gg < 4; gg++) {
+        var ga = S.t * 0.5 + gg * 1.57, gr = 5.5 + gg * 1.1;
+        var gx = S.px + Math.cos(ga) * gr, gz = S.pz + Math.sin(ga) * gr;
+        var gy = S.py + 4.2 + Math.sin(S.t * 1.3 + gg) * 0.55;
+        var ghd = -ga - Math.PI / 2;
+        drawLit(birdVBO, chain(T(gx, gy, gz), Ry(ghd)), false);
+        var gfl = Math.sin(S.t * 7.5 + gg) * 0.55;
+        drawLit(wingVBO, chain(T(gx, gy, gz), Ry(ghd), T(0.05, 0.03, 0), Rz(gfl)), false);
+        drawLit(wingVBO, chain(T(gx, gy, gz), Ry(ghd), T(-0.05, 0.03, 0), Rz(Math.PI - gfl)), false);
+      }
+    }
+  }
+}
+
+
+// ---------- sea init ----------
+buildPorts();
+buildRoutes();
+initSea();
+for (var mk = 0; mk < KINGDOMS.length; mk++) {
+  var KK = KINGDOMS[mk];
+  var mpx = KK.p.sx - KK.p.dx * 1.2 + KK.p.dz * 1.7, mpz = KK.p.sz - KK.p.dz * 1.2 - KK.p.dx * 1.7;
+  NPCS.push({
+    id: 'mer_' + KK.id, kind: 'merchant', K: KK, mk: 'mer',
+    name: 'تاجر ' + KK.name, av: 'ت',
+    x: mpx, z: mpz, y: groundH(mpx, mpz), yaw: KK.p.yaw + Math.PI, lines: []
+  });
+}
+// a little harvest on the new islands so a passenger is never stuck
+for (var ni = 2; ni < ISLANDS.length; ni++) {
+  var nisl = ISLANDS[ni];
+  var ntr = place(nisl, 5, 2.6, 6.6, 3.8), nro = place(nisl, 3, 0.4, 1.6, 3.4), nre = place(nisl, 3, 0.1, 1.2, 3.0), nk;
+  for (nk = 0; nk < ntr.length; nk++) {
+    var nb = new Builder(); buildTree(nb, 0, 0, 0, 1.0 + hash2(ntr[nk][0], ntr[nk][1]) * 0.3, 0);
+    nodeMeshes.push({ mesh: vbo(nb.mesh()), type: 'wood', x: ntr[nk][0], y: ntr[nk][2], z: ntr[nk][1], taken: 0, r: 1.5 });
+    nodes.push(nodeMeshes[nodeMeshes.length - 1]);
+  }
+  for (nk = 0; nk < nro.length; nk++) {
+    var rb2 = new Builder(); buildRock(rb2, 0, 0, 0, 0.9 + hash2(nro[nk][0], nro[nk][1]) * 0.4);
+    nodeMeshes.push({ mesh: vbo(rb2.mesh()), type: 'stone', x: nro[nk][0], y: nro[nk][2], z: nro[nk][1], taken: 0, r: 1.2 });
+    nodes.push(nodeMeshes[nodeMeshes.length - 1]);
+  }
+  for (nk = 0; nk < nre.length; nk++) {
+    var fb2 = new Builder(); buildReeds(fb2, 0, 0, 0, 1.0);
+    nodeMeshes.push({ mesh: vbo(fb2.mesh()), type: 'fibre', x: nre[nk][0], y: nre[nk][2], z: nre[nk][1], taken: 0, r: 1.1 });
+    nodes.push(nodeMeshes[nodeMeshes.length - 1]);
+  }
+  var pal = ringPlace(nisl, 5, 2.5);
+  for (nk = 0; nk < pal.length; nk++) buildPalm(staticB, pal[nk][0], pal[nk][1], pal[nk][2], 1.0);
+}
+refreshVitals();
+
+// ---------- v6: footstep particles ----------
+var PARTS = [];
+function spawnPart(x, y, z, kind) {
+  if (PARTS.length > 26) return;
+  PARTS.push({
+    x: x, y: y, z: z, kind: kind, t: 0, life: kind === 1 ? 0.7 : 0.55,
+    vx: (rnd() - 0.5) * 0.6, vy: kind === 1 ? 0.45 : 0.35, vz: (rnd() - 0.5) * 0.6
+  });
+}
+function updateParts(dt) {
+  for (var i = PARTS.length - 1; i >= 0; i--) {
+    var p = PARTS[i];
+    p.t += dt;
+    p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt;
+    p.vy -= (p.kind === 1 ? 0.5 : 1.5) * dt;
+    if (p.t >= p.life) PARTS.splice(i, 1);
+  }
+}
+
 // ---------- update ----------
 function update(dt) {
   S.t += dt;
@@ -1584,7 +3530,7 @@ function update(dt) {
   if (keys['d'] || keys['arrowright']) s += 1;
   var mag = Math.hypot(f, s);
   if (mag > 1) { f /= mag; s /= mag; }
-  if (S.dialog) { f = 0; s = 0; mag = 0; }
+  if (S.dialog || S.menu || S.dead) { f = 0; s = 0; mag = 0; }
 
   if (S.gather) {
     var g = S.gather; g.t += dt;
@@ -1596,25 +3542,49 @@ function update(dt) {
   var gh = groundH(S.px, S.pz);
 
   if (S.mode === 'walk' || S.mode === 'swim' || S.mode === 'dive') {
+    // walking to a tapped point beats holding the stick: it steers itself
+    var dirx = 0, dirz = 0, want = 0;
     if (mag > 0.06) {
       var fx = Math.sin(S.camYaw), fz = Math.cos(S.camYaw);
       var rx = Math.cos(S.camYaw), rz = -Math.sin(S.camYaw);
-      var vx = fx * f + rx * s, vz = fz * f + rz * s;
-      var vl = Math.hypot(vx, vz) || 1; vx /= vl; vz /= vl;
-      var base = S.mode === 'dive' ? 2.4 : (S.mode === 'swim' ? 2.8 : 3.7);
-      var sp = base * Math.min(1, mag) * dt;
-      var nx = S.px + vx * sp, nz = S.pz + vz * sp;
+      dirx = fx * f + rx * s; dirz = fz * f + rz * s;
+      var vl = Math.hypot(dirx, dirz) || 1; dirx /= vl; dirz /= vl;
+      want = Math.min(1, mag);
+    } else if (S.goto) {
+      var gx = S.goto.x - S.px, gz = S.goto.z - S.pz, gd = Math.hypot(gx, gz);
+      if (gd > 0.8) { dirx = gx / gd; dirz = gz / gd; want = 1; }
+      else { S.goto = null; }
+    }
+    if (want > 0.06) {
+      var base = S.mode === 'dive' ? 2.4 : (S.mode === 'swim' ? 2.9 : 3.9);
+      S.spd = lerp(S.spd, base * want, 1 - Math.pow(0.0009, dt));
+      var sp = S.spd * dt;
+      var nx = S.px + dirx * sp, nz = S.pz + dirz * sp;
       if (groundH(nx, nz) < -3.15) {
         if (!S.currentHinted) { S.currentHinted = 1; setHint('التيار شديد في النص — لازم طوف', 3000); }
+        S.goto = null;
       } else {
         S.px = nx; S.pz = nz; S.currentHinted = 0;
       }
-      S.yaw = angLerp(S.yaw, Math.atan2(vx, vz), 1 - Math.pow(0.0005, dt));
-      camTargetYaw = S.yaw;
+      var wantYaw = Math.atan2(dirx, dirz);
+      var dyaw = ((wantYaw - S.yaw + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (dyaw < -Math.PI) dyaw += Math.PI * 2;
+      S.yaw = angLerp(S.yaw, wantYaw, 1 - Math.pow(0.0004, dt));
+      S.lean = lerp(S.lean, clamp(-dyaw * 0.9, -0.22, 0.22), 1 - Math.pow(0.02, dt));
+      if (!S.goto) camTargetYaw = S.yaw;
       S.step += sp * 2.6; S.moving = 1;
-    } else { S.moving = 0; }
+      // feet: dust on sand, ripples in the water
+      S.partT -= dt;
+      if (S.partT <= 0) {
+        S.partT = S.mode === 'walk' ? 0.17 : 0.24;
+        var wet = S.mode !== 'walk' || groundH(S.px, S.pz) < 0.35;
+        spawnPart(S.px + (rnd() - 0.5) * 0.3, S.py + 0.06, S.pz + (rnd() - 0.5) * 0.3, wet ? 1 : 0);
+      }
+    } else { S.moving = 0; S.spd = lerp(S.spd, 0, 1 - Math.pow(0.002, dt)); S.lean = lerp(S.lean, 0, 1 - Math.pow(0.05, dt)); }
 
     gh = groundH(S.px, S.pz);
+    if (S.goto && S.mode === 'swim' && S.goto.deep && Math.hypot(S.goto.x - S.px, S.goto.z - S.pz) < 3.2) dive();
+    if (S.mode === 'swim' && S.breath < 0.22 && S.wasDiving) { surface(); setHint('النَفَس قرّب يخلص — طلعت لوحدك', 2600); }
     if (S.mode === 'dive') {
       if (gh > -1.0) S.mode = 'swim';
       else {
@@ -1650,10 +3620,12 @@ function update(dt) {
         if (near2) { objDone('cross'); setHint('وصلت الجزيرة التانية — كلم نور', 7000); }
       }
     }
+  } else if (S.mode === 'ship') {
+    /* the merchant's dhow is steered by updateVoyage */
   }
 
-  var wantDist = S.mode === 'dive' ? 3.9 : 7.6;
-  var wantPitch = (S.mode === 'dive' ? 14 : 34) * Math.PI / 180;
+  var wantDist = S.mode === 'dive' ? 3.9 : (S.mode === 'ship' ? 15.5 : 7.6);
+  var wantPitch = (S.mode === 'dive' ? 14 : (S.mode === 'ship' ? 30 : 34)) * Math.PI / 180;
   camDist += (wantDist - camDist) * Math.min(1, dt * 2.4);
   camPitch += (wantPitch - camPitch) * Math.min(1, dt * 2.4);
   camYaw = angLerp(camYaw, camTargetYaw, 1 - Math.pow(0.004, dt));
@@ -1661,6 +3633,7 @@ function update(dt) {
   if (hintTimer > 0) { hintTimer -= dt; if (hintTimer <= 0) setHint('', 0); }
   for (var i = 0; i < nodes.length; i++) if (nodes[i].taken && nodes[i].anim < 1) nodes[i].anim += dt * 3;
 
+  updateParts(dt);
   var diving = S.mode === 'dive';
   if (diving !== S.wasDiving) {
     S.wasDiving = diving;
@@ -1674,17 +3647,20 @@ function update(dt) {
   if (S.raft && S.raft.boarded && !S.flags.raftHint) {
     S.flags.raftHint = 1;
   }
+  updateSea(dt);
   computeTarget();
   syncButtons();
   if (S.lit) S.lightT += dt;
 }
 // ---------- render ----------
-var W = 1, H = 1, renderScale = 1, fpsAcc = 0, fpsN = 0;
+var W = 1, H = 1, renderScale = 1, fpsAcc = 0, fpsN = 0, lowQ = 0, lowT = 0;
 var tagEls = [];
 window.__stats = { fps: 0, frames: 0, tris: 0 };
 
 function resize() {
-  var dpr = Math.min(window.devicePixelRatio || 1, 1.5) * renderScale;
+  var smallScreen = Math.min(canvas.clientWidth || 999, canvas.clientHeight || 999) < 400;
+  if (!S.started) lowQ = smallScreen ? 1 : 0;
+  var dpr = Math.min(window.devicePixelRatio || 1, smallScreen ? 1 : 1.5) * renderScale;
   var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
   if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
   W = canvas.width; H = canvas.height;
@@ -1692,12 +3668,16 @@ function resize() {
 window.addEventListener('resize', resize);
 
 function Rz(a) { var o = new Float32Array(16); o[2] = o[15] = 1; var c = Math.cos(a), s = Math.sin(a); o[0] = c; o[1] = s; o[4] = -s; o[5] = c; return o; }
+function Rzb(a) { var o = new Float32Array(16); o[10] = o[15] = 1; var c = Math.cos(a), s = Math.sin(a); o[0] = c; o[1] = s; o[4] = -s; o[5] = c; return o; }
 
+var drawCount = 0, perfU = 0, perfR = 0, perfN = 0;
 function drawLit(vboObj, model, caustic) {
+  drawCount++;
   gl.bindBuffer(gl.ARRAY_BUFFER, vboObj.buf);
-  gl.vertexAttribPointer(litP.a.aPos, 3, gl.FLOAT, false, 36, 0);
-  gl.vertexAttribPointer(litP.a.aNrm, 3, gl.FLOAT, false, 36, 12);
-  gl.vertexAttribPointer(litP.a.aCol, 3, gl.FLOAT, false, 36, 24);
+  gl.vertexAttribPointer(litP.a.aPos, 3, gl.FLOAT, false, 40, 0);
+  gl.vertexAttribPointer(litP.a.aNrm, 3, gl.FLOAT, false, 40, 12);
+  gl.vertexAttribPointer(litP.a.aCol, 3, gl.FLOAT, false, 40, 24);
+  gl.vertexAttribPointer(litP.a.aMat, 1, gl.FLOAT, false, 40, 36);
   gl.uniformMatrix4fv(litP.u.uModel, false, model);
   gl.uniform1f(litP.u.uCaustic, caustic ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, vboObj.count);
@@ -1708,8 +3688,9 @@ function render() {
   gl.viewport(0, 0, W, H);
   var diving = S.mode === 'dive';
   var fog = diving ? [0.055, 0.24, 0.29] : FOG;
-  var fogNear = diving ? 2.5 : 45, fogFar = diving ? 26 : 170;
-  gl.clearColor(fog[0], fog[1], fog[2], 1);
+  var fogNear = diving ? 2.5 : 60, fogFar = diving ? 26 : 215;
+  var fgT = fog.map(function (v) { return Math.max(0, Math.min(1, v)); });
+  gl.clearColor(fgT[0], fgT[1], fgT[2], 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
   var aspect = W / H;
@@ -1717,7 +3698,7 @@ function render() {
   var hd = camDist * Math.cos(camPitch);
   var eyeY = (S.mode === 'raft' ? S.py + 0.8 : S.py) + camDist * Math.sin(camPitch);
   var eye = [S.px - Math.sin(camYaw) * hd, eyeY, S.pz - Math.cos(camYaw) * hd];
-  var lookY = (S.mode === 'raft' ? S.py : S.py + 1.4);
+  var lookY = (S.mode === 'raft' ? S.py : (S.mode === 'ship' ? S.py + 2.2 : S.py + 1.4));
   var look = [S.px + Math.sin(camYaw) * 3.4, lookY, S.pz + Math.cos(camYaw) * 3.4];
   var view = M.lookAt(eye, look, [0, 1, 0]);
   vp = M.mul(proj, view);
@@ -1751,8 +3732,8 @@ function render() {
   gl.uniformMatrix4fv(skyP.u.uInvVP, false, inv4(vp));
   gl.uniform3fv(skyP.u.uCam, eye);
   gl.uniform3fv(skyP.u.uSun, SUN);
-  gl.uniform3fv(skyP.u.uZenith, diving ? [0.03, 0.16, 0.22] : [0.045, 0.17, 0.225]);
-  gl.uniform3fv(skyP.u.uHorizon, [0.86, 0.66, 0.47]);
+  gl.uniform3fv(skyP.u.uZenith, diving ? [0.03, 0.16, 0.22] : [0.07, 0.24, 0.36]);
+  gl.uniform3fv(skyP.u.uHorizon, [0.97, 0.63, 0.36]);
   gl.uniform3fv(skyP.u.uHaze, [0.70, 0.60, 0.50]);
   gl.uniform3fv(skyP.u.uSunCol, [1.0, 0.74, 0.46]);
   gl.uniform1f(skyP.u.uTime, S.t);
@@ -1762,10 +3743,10 @@ function render() {
   // lit geometry
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
   gl.useProgram(litP.p);
-  gl.enableVertexAttribArray(litP.a.aPos); gl.enableVertexAttribArray(litP.a.aNrm); gl.enableVertexAttribArray(litP.a.aCol);
+  gl.enableVertexAttribArray(litP.a.aPos); gl.enableVertexAttribArray(litP.a.aNrm); gl.enableVertexAttribArray(litP.a.aCol); gl.enableVertexAttribArray(litP.a.aMat);
   gl.uniformMatrix4fv(litP.u.uVP, false, vp);
   gl.uniform3fv(litP.u.uSun, SUN);
-  gl.uniform3fv(litP.u.uSunCol, diving ? [0.42, 0.60, 0.66] : [1.02, 0.79, 0.55]);
+  gl.uniform3fv(litP.u.uSunCol, diving ? [0.42, 0.60, 0.66] : [1.06, 0.81, 0.55]);
   gl.uniform3fv(litP.u.uSky, diving ? [0.38, 0.62, 0.66] : [0.50, 0.58, 0.58]);
   gl.uniform3fv(litP.u.uGnd, [0.20, 0.19, 0.16]);
   gl.uniform3fv(litP.u.uFog, fog);
@@ -1775,6 +3756,7 @@ function render() {
   gl.uniform1f(litP.u.uTime, S.t);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, depthTex.tex);
   gl.uniform1i(litP.u.uDepth, 0);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, detailTex); gl.uniform1i(litP.u.uTex, 2); gl.activeTexture(gl.TEXTURE0);
 
   drawLit(staticVBO, IDENT, true);
   drawLit(floorVBO, IDENT, true);
@@ -1789,7 +3771,7 @@ function render() {
   // characters
   for (var c = 0; c < NPCS.length; c++) {
     var np = NPCS[c];
-    var mesh = np.id === 'sid' ? fisherVBO : (np.id === 'nur' ? girlVBO : diverVBO);
+    var mesh = np.mk === 'mer' ? merVBO : (np.mk === 'girl' ? girlVBO : (np.mk === 'diver' ? diverVBO : fisherVBO));
     var bob = Math.sin(S.t * 0.9 + c) * 0.02;
     drawLit(mesh, chain(T(np.x, np.y + bob, np.z), Ry(np.yaw + Math.sin(S.t * 0.7 + c) * 0.05)), false);
   }
@@ -1799,9 +3781,15 @@ function render() {
     var sy = sh.y + Math.sin(S.t * 1.6 + sh.ph) * 0.10;
     drawLit(shardVBO, chain(T(sh.x, sy, sh.z), Ry(S.t * 1.1 + sh.ph), Sc(1.15)), false);
   }
+  for (var cqi = 0; cqi < CRATES.length; cqi++) {
+    var CQ = CRATES[cqi];
+    if (CQ.got) continue;
+    var cqy = waveH(CQ.x, CQ.z, S.t) + 0.10 + Math.sin(S.t * 1.6 + CQ.ph) * 0.07;
+    drawLit(crateVBO, chain(T(CQ.x, cqy, CQ.z), Ry(S.t * 0.5 + CQ.ph)), false);
+  }
   if (S.mode !== 'raft' && S.mode !== 'done') {
     var bob2 = S.moving ? Math.sin(S.step * 2.2) * 0.05 : 0;
-    var base = chain(T(S.px, S.py + bob2, S.pz), Ry(S.yaw));
+    var base = chain(T(S.px, S.py + bob2, S.pz), Ry(S.yaw), Rzb(S.lean));
     drawLit(bodyVBO, chain(base, Sc(1)), false);
     var swing = S.moving ? Math.sin(S.step * 2.2) * 0.5 : (S.gather ? -0.9 + Math.sin(S.t * 9) * 0.35 : 0.12);
     var lswing = S.moving ? Math.sin(S.step * 2.2) * 0.62 : 0;
@@ -1827,6 +3815,8 @@ function render() {
     if (R.boarded) drawLit(bodyVBO, chain(T(R.x - Math.sin(R.yaw) * 0.1, ry + 0.22, R.z - Math.cos(R.yaw) * 0.1), Ry(R.yaw)), false);
   }
 
+  drawSea();
+
   // blob shadows
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   gl.useProgram(shadowP.p);
@@ -1847,6 +3837,16 @@ function render() {
     gl.uniformMatrix4fv(shadowP.u.uModel, false, chain(T(nd.x, nd.y + 0.06, nd.z), Sc(rr)));
     gl.drawArrays(gl.TRIANGLES, 0, disc.count);
   }
+  if (S.goto) {
+    var mgy = Math.max(groundH(S.goto.x, S.goto.z), 0.07);
+    var mp = 1.0 + Math.sin(S.t * 4.2) * 0.10;
+    gl.uniformMatrix4fv(shadowP.u.uModel, false, chain(T(S.goto.x, mgy + 0.04, S.goto.z), Sc(0.55 * mp)));
+    gl.uniform1f(shadowP.u.uAlpha, 0.42);
+    gl.drawArrays(gl.TRIANGLES, 0, disc.count);
+    gl.uniformMatrix4fv(shadowP.u.uModel, false, chain(T(S.goto.x, mgy + 0.04, S.goto.z), Sc(0.95 * mp)));
+    gl.uniform1f(shadowP.u.uAlpha, 0.16);
+    gl.drawArrays(gl.TRIANGLES, 0, disc.count);
+  }
   for (var c2 = 0; c2 < NPCS.length; c2++) {
     gl.uniformMatrix4fv(shadowP.u.uModel, false, chain(T(NPCS[c2].x, NPCS[c2].y + 0.05, NPCS[c2].z), Sc(0.58)));
     gl.uniform1f(shadowP.u.uAlpha, 0.26);
@@ -1865,14 +3865,23 @@ function render() {
   gl.uniform3fv(waterP.u.uSun, SUN);
   gl.uniform3fv(waterP.u.uSunCol, [1.0, 0.76, 0.5]);
   gl.uniform3fv(waterP.u.uFog, fog);
-  gl.uniform2fv(waterP.u.uFogR, diving ? [4, 30] : [60, 185]);
-  gl.uniform3fv(waterP.u.uShallowA, [0.033, 0.33, 0.36]);
+  gl.uniform2fv(waterP.u.uFogR, diving ? [4, 30] : [80, 225]);
+  gl.uniform3fv(waterP.u.uShallowA, [0.028, 0.335, 0.375]);
   gl.uniform3fv(waterP.u.uShallowB, [0.028, 0.28, 0.32]);
   gl.uniform3fv(waterP.u.uDeepA, [0.024, 0.306, 0.333]);
   gl.uniform3fv(waterP.u.uDeepB, [0.012, 0.19, 0.225]);
   gl.uniform1f(waterP.u.uTime, S.t);
+  gl.uniform2f(waterP.u.uOff, Math.round(eye[0] * 0.5) * 2, Math.round(eye[2] * 0.5) * 2);
   gl.uniform1f(waterP.u.uDepthHalf, depthTex.half);
-  gl.uniform1f(waterP.u.uGlit, diving ? 0.35 : 1.3);
+  gl.uniform1f(waterP.u.uGlit, diving ? 0.35 : 1.42);
+  gl.uniform1f(waterP.u.uLow, lowQ);
+  var wkx = 0, wkz = 0, wdx = 0, wdz = 1, wk = 0;
+  if (S.mode === 'ship' && S.voyage) { wkx = S.voyage.x; wkz = S.voyage.z; wdx = Math.sin(S.voyage.yaw); wdz = Math.cos(S.voyage.yaw); wk = 1.0; }
+  else if (S.raft && S.raft.boarded) { wkx = S.raft.x; wkz = S.raft.z; wdx = Math.sin(S.raft.yaw); wdz = Math.cos(S.raft.yaw); wk = S.moving ? 0.42 : 0.0; }
+  else if (S.mode === 'swim' && S.moving) { wkx = S.px; wkz = S.pz; wdx = Math.sin(S.yaw); wdz = Math.cos(S.yaw); wk = 0.22; }
+  gl.uniform2f(waterP.u.uBoat, wkx, wkz);
+  gl.uniform2f(waterP.u.uBDir, wdx, wdz);
+  gl.uniform1f(waterP.u.uWake, wk);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, depthTex.tex);
   gl.uniform1i(waterP.u.uDepth, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sparkTex);
@@ -1901,6 +3910,27 @@ function render() {
     gl.uniform1f(glowP.u.uAlpha, 0.85);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
+  for (var cqg = 0; cqg < CRATES.length; cqg++) {
+    var CG = CRATES[cqg];
+    if (CG.got) continue;
+    gl.uniform3fv(glowP.u.uPos, [CG.x, waveH(CG.x, CG.z, S.t) + 0.9, CG.z]);
+    gl.uniform1f(glowP.u.uSize, 3.0 + Math.sin(S.t * 2.0 + CG.ph) * 0.25);
+    gl.uniform3fv(glowP.u.uColor, [1.0, 0.84, 0.42]);
+    gl.uniform1f(glowP.u.uAlpha, 0.62);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.uniform3fv(glowP.u.uPos, [CG.x, waveH(CG.x, CG.z, S.t) + 4.2, CG.z]);
+    gl.uniform1f(glowP.u.uSize, 5.4);
+    gl.uniform1f(glowP.u.uAlpha, 0.16);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+  for (var pi = 0; pi < PARTS.length; pi++) {
+    var pt = PARTS[pi], k = 1 - pt.t / pt.life;
+    gl.uniform3fv(glowP.u.uPos, [pt.x, pt.y, pt.z]);
+    gl.uniform1f(glowP.u.uSize, (pt.kind === 1 ? 0.20 : 0.15) * (0.6 + k * 0.9));
+    gl.uniform3fv(glowP.u.uColor, pt.kind === 1 ? [0.80, 0.93, 0.96] : [0.86, 0.78, 0.62]);
+    gl.uniform1f(glowP.u.uAlpha, 0.17 * k);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
   var lanternY = LH.y + 10.6 * LH_SCALE;
   if (S.lit) {
     var pulse = 1 + Math.sin(S.t * 2.4) * 0.06;
@@ -1916,7 +3946,7 @@ function render() {
     gl.useProgram(flatP.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, beamVBO.buf);
     gl.enableVertexAttribArray(flatP.a.aPos);
-    gl.vertexAttribPointer(flatP.a.aPos, 3, gl.FLOAT, false, 36, 0);
+    gl.vertexAttribPointer(flatP.a.aPos, 3, gl.FLOAT, false, 40, 0);
     gl.uniformMatrix4fv(flatP.u.uVP, false, vp);
     gl.uniform3fv(flatP.u.uColor, [1.0, 0.93, 0.70]);
     gl.uniform1f(flatP.u.uAlpha, 0.07);
@@ -1933,40 +3963,269 @@ function render() {
 // ---------- loop ----------
 var last = 0;
 function frame(ts) {
+  if (document.hidden) { rafOn = false; return; }
   var dt = last ? Math.min((ts - last) / 1000, 0.06) : 0.016;
   last = ts;
+  var p0 = performance.now();
   update(dt);
+  var p1 = performance.now();
   render();
+  var p2 = performance.now();
+  perfU += p1 - p0; perfR += p2 - p1; perfN++;
   window.__stats.frames++;
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 0.5) {
     var fps = fpsN / fpsAcc;
     window.__stats.fps = Math.round(fps);
-    if (S.started && fps < 32 && renderScale > 0.6) { renderScale *= 0.86; resize(); }
+    if (fps < 25) lowT += 0.5; else lowT = 0;
+    if (lowT >= 3 && lowQ < 1) lowQ = 1;
+    if (S.started && fps < 26 && renderScale > 0.55) { renderScale *= 0.90; resize(); }
+    else if (S.started && fps > 33 && renderScale < 1) { renderScale *= 1.04; resize(); }
     fpsAcc = 0; fpsN = 0;
   }
   requestAnimationFrame(frame);
+}
+var rafOn = true;
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { rafOn = false; return; }
+  if (!rafOn) { rafOn = true; last = 0; fpsAcc = 0; fpsN = 0; requestAnimationFrame(frame); }
+});
+
+// ---------- the voyage challenge ----------
+var questOn = false, questReason = '', CRATES = [];
+function crateMesh() {
+  var b = new Builder();
+  var wood = [0.50, 0.34, 0.19], band = [0.30, 0.24, 0.16], top = [0.60, 0.44, 0.26];
+  b.box(0, 0, 0, 1.00, 0.86, 1.00, 0, wood, 0.10);
+  b.box(0, 0.86, 0, 1.06, 0.10, 1.06, 0, top, 0.08);
+  b.box(0, 0.30, 0, 1.04, 0.09, 1.04, 0, band, 0.06);
+  b.box(0, 0.62, 0, 1.04, 0.09, 1.04, 0, band, 0.06);
+  b.box(0.52, 0.45, 0, 0.06, 0.90, 0.20, 0, band, 0.06);
+  b.box(-0.52, 0.45, 0, 0.06, 0.90, 0.20, 0, band, 0.06);
+  return vbo(b.mesh());
+}
+var crateVBO = crateMesh();
+
+function questBanner() {
+  var q = S.quest;
+  var t = document.getElementById('qtext'), p = document.getElementById('qprog');
+  if (!q) return;
+  if (q.got < q.need) {
+    t.textContent = 'لمّ صناديق البضاعة من البحر، وبعدها ودّيها ميناء ' + questPort();
+    p.textContent = 'بضاعة ' + ar(q.got) + '/' + ar(q.need);
+  } else {
+    t.textContent = 'البضاعة كاملة — ودّيها ميناء ' + questPort() + ' دلوقتي';
+    p.textContent = 'بضاعة ' + ar(q.got) + '/' + ar(q.need);
+  }
+}
+var questStage = 1, questScore = 0, questT0 = 0;
+function questPort() { return questStage === 2 ? 'سايس' : 'نقراطيس'; }
+function startQuest(st) {
+  questStage = (st === 2) ? 2 : 1;
+  var fromId = questStage === 2 ? 'naucratis' : 'thonis';
+  var toId = questStage === 2 ? 'sais' : 'naucratis';
+  var K = KING[fromId], K2 = KING[toId];
+  questOn = true; questReason = '';
+  document.body.classList.add('quest');
+  var qb0 = document.getElementById('quest'), th0 = document.getElementById('threat'), lc0 = document.getElementById('leftcol');
+  if (qb0) qb0.style.display = '';
+  if (th0) th0.style.display = '';
+  if (lc0) lc0.style.display = '';
+  document.getElementById('qtitle').textContent = questStage === 2 ? 'الرحلة التانية' : 'رحلة ثونيس';
+  S.quest = { need: questStage === 2 ? 4 : 3, got: 0, hurtBy: '' };
+  S.hp = 100; S.contraband = 0; S.navyAngry = null; S.navyAngryT = 0;
+  MON.length = 0; NAVY.length = 0;
+  for (var pi = 0; pi < PIRATES.length; pi++) PIRATES[pi].alive = 0;
+  startVoyage(K, K2, false);
+  MON.length = 0; NAVY.length = 0;
+  for (var pi3 = 0; pi3 < PIRATES.length; pi3++) PIRATES[pi3].alive = 0;
+  S.crew = null; S.voyage.hp = 100; S.hull = 100;
+  var route = S.voyage.route;
+  CRATES.length = 0;
+  var sx0 = S.voyage.x, sz0 = S.voyage.z;
+  var base = Math.atan2(K2.p.mx - sx0, K2.p.mz - sz0);
+  var bearing = questStage === 2 ? [base - 1.05, base + 0.95, base - 0.30, base + 0.35] : [base - 0.85, base + 0.75, base + 0.05];
+  var dists = questStage === 2 ? [70, 104, 140, 176] : [86, 122, 152];
+  for (var i = 0; i < bearing.length; i++) {
+    var px = sx0 + Math.sin(bearing[i]) * dists[i], pz = sz0 + Math.cos(bearing[i]) * dists[i];
+    for (var tr = 0; tr < 14 && groundH(px, pz) > -3.0; tr++) {
+      px += Math.sin(bearing[i]) * 9; pz += Math.cos(bearing[i]) * 9;
+    }
+    CRATES.push({ x: px, z: pz, got: 0, ph: i * 2.1 });
+  }
+  S.voyage.yaw = Math.atan2(CRATES[0].x - S.voyage.x, CRATES[0].z - S.voyage.z);
+  camTargetYaw = S.voyage.yaw;
+  function mon(type, frac, ox, oz, hp) {
+    var p = route[Math.min(route.length - 1, Math.round(route.length * frac))];
+    MON.push({ type: type, x: p[0] + ox, z: p[1] + oz, y: type === 'shark' ? -0.8 : 0.2, yaw: 0, hp: hp, max: hp, st: 'patrol', cool: 0, ph: rnd() * 6.28, alive: 1, kind: 'mon' });
+  }
+  if (questStage === 2) {
+    mon('serp', 0.30, 14, 12, 95);
+    mon('serp', 0.62, -13, 15, 95);
+    mon('shark', 0.26, 11, -9, 30);
+    mon('shark', 0.74, -9, -12, 30);
+    huntPirate(route, 0.34);
+    huntPirate(route, 0.70);
+  } else {
+    mon('serp', 0.42, 16, 16, 95);
+    mon('shark', 0.68, 10, -8, 30);
+    huntPirate(route, 0.45);
+  }
+  questT0 = S.t;
+  questBanner();
+  setHint(questStage === 2 ? 'الرحلة التانية: 4 صناديق لحد ميناء سايس — البحر أوسع والوحوش أكتر' : 'دوس على البحر عشان توجّه المركب — أول صندوق قدامك', 7000);
+  refreshVitals();
+}
+function questEnd(win, reason, final) {
+  if (!questOn && !win) return;
+  questOn = false;
+  var et = document.getElementById('end-title'), ex = document.getElementById('end-text');
+  var stay = document.getElementById('end-stay'), again = document.getElementById('end-again');
+  if (win && !final) {
+    et.textContent = 'وصلت ميناء نقراطيس';
+    ex.textContent = reason + ' الرحلة التانية: من نقراطيس لسايس — 4 صناديق، والبحر أوسع والوحوش أكتر.';
+    stay.textContent = 'الرحلة التانية';
+    stay.dataset.stage = '2';
+    stay.style.display = '';
+    again.textContent = 'العب من الأول';
+  } else if (win) {
+    et.textContent = 'خلصت الرحلتين';
+    ex.textContent = reason;
+    stay.style.display = 'none';
+    again.textContent = 'العب من الأول';
+  } else {
+    et.textContent = 'المركب غرق';
+    ex.textContent = reason;
+    stay.style.display = 'none';
+    again.textContent = 'العب من جديد';
+  }
+  var qb = document.getElementById('quest'), th = document.getElementById('threat'), lc = document.getElementById('leftcol');
+  if (qb) qb.style.display = 'none';
+  if (th) th.style.display = 'none';
+  if (lc) lc.style.display = 'none';
+  elEnd.classList.add('on');
+  if (navigator.vibrate) navigator.vibrate(win ? [18, 60, 18, 60, 18] : [40, 80, 40]);
+}
+function questTick(dt) {
+  if (!questOn || !S.voyage) return;
+  var V = S.voyage, q = S.quest;
+  for (var i = 0; i < CRATES.length; i++) {
+    var C = CRATES[i];
+    if (C.got) continue;
+    if (Math.hypot(C.x - V.x, C.z - V.z) < 4.6) {
+      C.got = 1; q.got++;
+      questBanner();
+      if (q.got >= q.need) setHint('البضاعة كاملة — ودّيها ميناء ' + questPort(), 6000);
+      else setHint('صندوق بضاعة (' + ['0','1','2','3'][q.got] + '/' + ['0','1','2','3'][q.need] + ')', 3200);
+      if (navigator.vibrate) navigator.vibrate(20);
+      refreshVitals();
+    }
+  }
+  var K2 = V.to, dp = Math.hypot(V.x - K2.p.mx, V.z - K2.p.mz);
+  q.navT = (q.navT || 0) - dt;
+  if (q.navT <= 0) {
+    q.navT = 0.25;
+    var best = 1e9, tx = K2.p.mx, tz = K2.p.mz;
+    if (q.got < q.need) {
+      for (var ci2 = 0; ci2 < CRATES.length; ci2++) {
+        if (CRATES[ci2].got) continue;
+        var dd2 = Math.hypot(CRATES[ci2].x - V.x, CRATES[ci2].z - V.z);
+        if (dd2 < best) { best = dd2; tx = CRATES[ci2].x; tz = CRATES[ci2].z; }
+      }
+    } else best = dp;
+    var rel = Math.atan2(tx - V.x, tz - V.z) - V.yaw;
+    while (rel > Math.PI) rel -= Math.PI * 2;
+    while (rel < -Math.PI) rel += Math.PI * 2;
+    var nx = 0, cw = vp[3] * tx + vp[7] * 0.6 + vp[11] * tz + vp[15];
+    if (cw > 0.01) nx = (vp[0] * tx + vp[4] * 0.6 + vp[8] * tz + vp[12]) / cw;
+    var arrow = nx < -0.20 ? '←' : (nx > 0.20 ? '→' : '↑');
+    var pEl = document.getElementById('qprog');
+    if (pEl) pEl.textContent = 'بضاعة ' + ar(q.got) + '/' + ar(q.need) + ' · ' + (q.got >= q.need ? 'أقرب ميناء ' : 'أقرب صندوق ') + ar(Math.round(best)) + 'م';
+  }
+  if (dp < 26) {
+    if (q.got >= q.need) {
+      var el2 = Math.max(1, Math.round(S.t - questT0));
+      questScore += q.need * 100 + Math.max(0, 260 - el2 * 3);
+      if (questStage === 1) {
+        questEnd(true, 'سلّمت 3 صناديق في نقراطيس في ' + ar(el2) + ' ثانية. نتيجتك ' + ar(questScore) + '.');
+      } else {
+        var best = 0;
+        try { best = parseInt(localStorage.getItem('thonis_best') || '0', 10) || 0; } catch (e) {}
+        if (questScore > best) { best = questScore; try { localStorage.setItem('thonis_best', String(best)); } catch (e) {} }
+        questEnd(true, 'وصلت سايس بالبضاعة كاملة في ' + ar(el2) + ' ثانية. مجموعك ' + ar(questScore) + ' — أحسن نتيجة ' + ar(best) + '.', true);
+      }
+    } else if (!q.warned) { q.warned = 1; setHint('لسه ناقصك ' + ar(q.need - q.got) + ' صناديق — ارجع لمّهم الأول', 5000); }
+  }
 }
 
 document.getElementById('go').addEventListener('click', function () {
   if (S.started) return;
   S.started = true;
   elSplash.classList.add('gone');
-  setHint('اتكلم مع عم سيد الأول — هو واقف جنبك', 8000);
+  startQuest(1);
   requestAnimationFrame(function (t) { last = t; frame(t); });
 });
-document.getElementById('end-stay').addEventListener('click', function () { elEnd.classList.remove('on'); });
+document.getElementById('end-stay').addEventListener('click', function () {
+  var st = this.dataset.stage;
+  elEnd.classList.remove('on');
+  if (st === '2') { this.dataset.stage = ''; startQuest(2); }
+});
 document.getElementById('end-again').addEventListener('click', function () { location.reload(); });
 
 window.__thonis = {
   S: S, nodes: nodes, gh: function (x, z) { return groundH(x, z); }, pathPoint: pathPoint, SID: SID, NUR: NUR, DIVER: DIVER, LH: LH, SHARDS: SHARD_SPOTS, NPCS: NPCS,
+  crates: function () { return CRATES; },
+  ndc: function (x, z) { var cw = vp[3] * x + vp[7] * 0.6 + vp[11] * z + vp[15]; if (cw <= 0.01) return null; return +((vp[0] * x + vp[4] * 0.6 + vp[8] * z + vp[12]) / cw).toFixed(3); },
+  sink: function (by) { if (S.quest) S.quest.hurtBy = by || 'القراصنة'; breakCraft(); },
+  quest: function () { return { on: questOn, q: S.quest }; },
   tp: function (x, z) { S.px = x; S.pz = z; S.py = groundH(x, z); },
   to: function (id) {
     var p = id === 'sid' ? SID : id === 'nur' ? NUR : id === 'diver' ? DIVER : id === 'lh' ? LH : null;
     if (p) window.__thonis.tp(p.x + 1.6, p.z + 1.6);
   },
   mode: function (m) { S.mode = m; if (m === 'dive') S.breath = 1; },
-  give: function (w, s, f, l) { S.wood = w; S.stone = s; S.fibre = f; S.shards = l; refreshHud(); }
+  give: function (w, s, f, l) { S.wood = w; S.stone = s; S.fibre = f; S.shards = l; refreshHud(); },
+  KINGDOMS: KINGDOMS, PIRATES: PIRATES, NAVY: NAVY, MON: MON, ROUTES: ROUTES, SEA: SEA,
+  portTo: function (id) { var K = KING[id]; var l = landSpot(K); window.__thonis.tp(l.x, l.z); },
+  money: function (n) { S.dinar = n; refreshVitals(); },
+  sail: function (a, b) { startVoyage(KING[a], KING[b]); },
+  merchant: function (id) { openMerchant(KING[id]); },
+  strike: strike, dmg: function (n) { damagePlayer(n, 'اختبار'); },
+  tick: function (n, dt) { for (var i = 0; i < n; i++) update(dt || 0.05); return S.mode; },
+  hurt: damageCraft, sea: function () { return { mode: S.mode, hp: S.hp, dinar: S.dinar, hull: S.hull, contraband: S.contraband, standing: S.standing, voy: !!S.voyage, menu: !!S.menu }; },
+  probe: function (x, y, z) { return projectPoint(x, y, z); },
+  triInfo: function () {
+    var names = ['staticVBO','floorVBO','diverRockVBO','lhVBO','serpHeadVBO','serpSegVBO','sharkVBO','octoBodyVBO','octoTentVBO','pirateVBO','navyVBO','bodyVBO','legVBO','armVBO','raftVBO','birdVBO','wingVBO','shardVBO','merVBO','girlVBO','diverVBO','fisherVBO','merchVBO','beamVBO'];
+    var o = {};
+    for (var i = 0; i < names.length; i++) { try { var v = eval(names[i]); o[names[i]] = v && v.count; } catch (e) { o[names[i]] = -1; } }
+    o.waterIdx = water ? water.n : -1;
+    o.waterVerts = water && water.pos ? 0 : 0;
+    return o;
+  },
+  gh: function (x, z) { return groundH(x, z); },
+  meshInfo: function () { return { serp: serpHeadVBO.count, seg: serpSegVBO.count, shark: sharkVBO.count, octo: octoBodyVBO.count, pirate: pirateVBO.count, navy: navyVBO.count }; },
+  mon: function () { return MON.map(function (m) { return [m.type, m.alive, Math.round(m.x), Math.round(m.z), +m.y.toFixed(2), +m.yaw.toFixed(2), m.hp]; }); },
+  look: function (yaw) { camYaw = yaw; camTargetYaw = yaw; S.yaw = yaw; return yaw; },
+  trade: function (g, n) { S.cargo[g] = (S.cargo[g] || 0) + (n || 1); refreshVitals(); return cargoTotal(); },
+  cargo: function () { return { hold: S.cargo, total: cargoTotal(), cap: CARGOCAP, prices: KINGDOMS.map(function (k) { return [k.id, buyPrice(k, k.sells), sellPrice(k, k.wants)]; }) }; },
+  threat: function () { var t = threatOf(); return t ? { name: t.name, d: Math.round(t.d), hp: t.o.hp } : null; },
+  crew: function () { return S.crew; },
+  tradeMenu: function (id) { openTrade(KING[id]); },
+  bountyMenu: function (id) { openBounty(KING[id]); },
+  killed: function () { return { SEA: SEA.killed, claimed: S.claimed }; },
+  hunt: function (x, z) { PIRATES.push(makeHunter(x, z)); return PIRATES.length; },
+  captain: function (x, z) { PIRATES.push(makeCaptain(x, z)); return PIRATES.length; },
+  navy: function () { return NAVY.map(function (n) { return [n.k.id, n.st, Math.round(Math.hypot(n.x - S.px, n.z - S.pz))]; }); },
+  angry: function (id) { S.navyAngry = id; S.navyAngryT = 60; },
+  spawnPirate: function (x, z) { PIRATES.push({ x: x, z: z, yaw: 0, hp: 46, max: 46, st: 'chase', cool: 0, wait: 0, ph: 0, alive: 1, kind: 'pirate' }); return PIRATES.length - 1; },
+  spawnSerp: function (x, z) { MON.push({ type: 'serp', x: x, z: z, y: 0.2, yaw: 0, hp: 95, max: 95, st: 'charge', cool: 0, ph: 0, alive: 1, kind: 'mon' }); return MON.length - 1; },
+  spawnShark: function (x, z) { MON.push({ type: 'shark', x: x, z: z, y: -1.4, yaw: 0, hp: 30, max: 30, st: 'hunt', cool: 0, ph: 0, alive: 1, kind: 'mon' }); return MON.length - 1; },
+  spawnOcto: function (x, z, y) { MON.push({ type: 'octo', x: x, z: z, y: y || -2.2, yaw: 0, hp: 55, max: 55, st: 'guard', cool: 0, ph: 0, alive: 1, kind: 'mon' }); return MON.length - 1; },
+  setMon: function (n) { if (n >= 0) MON.length = n; return MON.length; },
+  monCount: function () { return MON.length; },
+  perf: function () { var o = { u: +(perfU / Math.max(1, perfN)).toFixed(2), r: +(perfR / Math.max(1, perfN)).toFixed(2), n: perfN, draws: Math.round(drawCount / Math.max(1, perfN)), fps: window.__stats.fps, cw: canvas.width, ch: canvas.height, low: lowQ }; perfU = 0; perfR = 0; perfN = 0; drawCount = 0; return o; },
+  setLow: function (v) { lowQ = v ? 1 : 0; return lowQ; },
+  raftAt: function (x, z) { S.raft = { x: x, z: z, yaw: 0, boarded: true, hinted: 0 }; S.mode = 'raft'; S.hull = 100; }
 };
 
 resize();
