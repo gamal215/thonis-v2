@@ -2702,6 +2702,11 @@ function keepInSea(o) {
 
 // ---------- damage / status ----------
 function flashHit() { S.hitFlash = 0.32; var e = document.getElementById('flash'); e.classList.add('on'); }
+function flashHull() {
+  var hf = document.getElementById('hullfill'), q = document.getElementById('qhnum');
+  if (hf) { hf.style.filter = 'brightness(2.4)'; setTimeout(function () { hf.style.filter = ''; }, 220); }
+  if (q) { q.style.color = '#ff8f6a'; setTimeout(function () { q.style.color = ''; }, 420); }
+}
 function refreshVitals() {
   var hp = Math.max(0, Math.round(S.hp));
   document.getElementById('hpfill').style.width = hp + '%';
@@ -2821,7 +2826,7 @@ function updatePirates(dt) {
           var take = Math.min(4, Math.round(S.dinar));
           S.dinar -= take;
           if (S.mode === 'ship') {
-            S.voyage.hp -= 7;
+            S.voyage.hp -= 7; flashHull();
             if (S.crew) S.crew.hurt += 4;
             if (S.voyage.hp <= 0) { breakCraft(); return; }
           } else if (S.mode === 'raft') damageCraft(5);
@@ -2867,7 +2872,7 @@ function updateNavy(dt) {
       if (dpNow < 32 && N.cool <= 0) {
         N.cool = 2.1;
         if (S.mode === 'ship') {
-          S.voyage.hp -= (questOn ? 7 : 10);
+          S.voyage.hp -= (questOn ? 7 : 10); flashHull();
           if (questOn && S.quest) S.quest.hurtBy = 'القراصنة';
           if (S.crew) S.crew.hurt += 5;
           setHint('البحرية بتضرب نار على المركب — اهرب', 2600);
@@ -3348,13 +3353,20 @@ function startVoyage(K, K2, asCrew) {
   closeMenu();
   SEA.voyages++;
   // v7: a voyage is not a cutscene — pirates work the deep water on the way
-  if (rnd() < 0.65) huntPirate(route, 0.35 + rnd() * 0.35);
-  if (rnd() < 0.30) {
+  // v17: every voyage carries real danger — no pleasure cruises
+  huntPirate(route, 0.28 + rnd() * 0.22);
+  if (rnd() < 0.45) huntPirate(route, 0.55 + rnd() * 0.25);
+  if (rnd() < 0.55) {
     var mid = route[Math.min(route.length - 1, Math.max(0, route.length - 2))];
     MON.push({ type: 'serp', x: mid[0] + 12, z: mid[1] + 12, y: 0.2, yaw: 0, hp: 95, max: 95, st: 'patrol', cool: 0, ph: rnd() * 6.28, alive: 1, kind: 'mon' });
   }
   setHint(asCrew ? 'إنت طاقم في مركب ' + K.mer + ' — اشتغل في الطريق وهتاخد أجرك' : 'إنت على مركب التاجر ' + K.mer + ' في الطريق لـ ' + K2.name, 6000);
   if (navigator.vibrate) navigator.vibrate([14, 40, 14]);
+  setTimeout(function () {
+    if (!S.voyage) return;
+    setHint('قراصنة في طريقك — خد بالك من مركبك', 5600);
+    if (navigator.vibrate) navigator.vibrate([30, 70, 30]);
+  }, 2400);
   refreshVitals();
 }
 function arrivePort() {
