@@ -2593,7 +2593,7 @@ function makeSerpent() { var s = deepSpot(80); return { type: 'serp', x: s[0], z
 function makeShark() { var s = deepSpot(60); return { type: 'shark', x: s[0], z: s[1], y: -1.4, yaw: 0, hp: 30, max: 30, st: 'patrol', cool: 0, ph: rnd() * 6.28, alive: 1, kind: 'mon' }; }
 function whaleMesh() {
   var b = new Builder();
-  var back = [0.19, 0.24, 0.30], belly = [0.52, 0.57, 0.58], fin = [0.15, 0.19, 0.24];
+  var back = [0.16, 0.20, 0.28], belly = [0.60, 0.63, 0.64], fin = [0.12, 0.15, 0.21];
   // smooth body: sections along +z, nose at +z, tail at -z
   b.loftZ([
     { z: 4.85, y: -0.52, r: 0.12 },
@@ -2629,7 +2629,9 @@ function whaleMesh() {
   b.tri([0.95, -0.62, 2.55], [1.00, -0.92, 1.95], [2.15, -0.86, 1.70], fin, 0.04);
   b.tri([-0.95, -0.62, 2.55], [-2.15, -0.86, 1.70], [-1.00, -0.92, 1.95], fin, 0.04);
   b.tri([-0.95, -0.62, 2.55], [-1.00, -0.92, 1.95], [-2.15, -0.86, 1.70], fin, 0.04);
-  return vbo(b.mesh());
+  var arr = b.mesh(), k;  // 1.9x a ship length, baked in (scaling the draw chain would shift the whale)
+  for (k = 0; k < arr.length; k += 10) { arr[k] *= 1.9; arr[k + 1] *= 1.9; arr[k + 2] *= 1.9; }
+  return vbo(arr);
 }
 function makeWhale(x, z) {
   // keep it near where it was asked for, but in water deep enough to swim in
@@ -2660,7 +2662,7 @@ function updateWhales(dt) {
     var cyc = (W.t * 0.075 + W.ph * 0.16) % 1;
     var up = cyc < 0.42 ? Math.sin(cyc / 0.42 * Math.PI) : 0;
     W.up = up;
-    W.y = -2.45 + up * 2.70;
+    W.y = -2.90 + up * 2.70;
     if (up > 0.88 && !W.blown) { W.blown = 1; whaleSpout(W); }
     if (up < 0.35) W.blown = 0;
   }
@@ -3582,12 +3584,7 @@ function drawSea() {
       }
     }
   }
-  for (var wi = 0; wi < WHALES.length; wi++) {
-    var WH = WHALES[wi];
-    if (Math.hypot(WH.x - S.px, WH.z - S.pz) > 150) continue;
-    var why = WH.y + waveH(WH.x, WH.z, S.t) * 0.35;
-    drawLit(whaleVBO, chain(T(WH.x, why, WH.z), Ry(WH.yaw), Rx(Math.sin(WH.t * 0.7 + WH.ph) * 0.06)), false);
-  }
+  // whale paused: it never read on screen (kept for later, nothing drawn)
 }
 
 
@@ -4375,6 +4372,7 @@ window.__thonis = {
   meshInfo: function () { return { serp: serpHeadVBO.count, seg: serpSegVBO.count, shark: sharkVBO.count, octo: octoBodyVBO.count, pirate: pirateVBO.count, navy: navyVBO.count }; },
   mon: function () { return MON.map(function (m) { return [m.type, m.alive, Math.round(m.x), Math.round(m.z), +m.y.toFixed(2), +m.yaw.toFixed(2), m.hp]; }); },
   whales: function () { return WHALES.map(function (w) { return [Math.round(w.x), Math.round(w.z), +w.y.toFixed(2), +w.up.toFixed(2)]; }); },
+  whaleAt: function (x, z) { WHALES.push(makeWhale(x, z)); return WHALES.length - 1; },
   whaleNear: function () { var w = WHALES[0]; if (!w) return null; if (S.voyage) { S.voyage.x = w.x + 16; S.voyage.z = w.z + 12; } return [Math.round(w.x), Math.round(w.z)]; },
   look: function (yaw) { camYaw = yaw; camTargetYaw = yaw; S.yaw = yaw; return yaw; },
   trade: function (g, n) { S.cargo[g] = (S.cargo[g] || 0) + (n || 1); refreshVitals(); return cargoTotal(); },
