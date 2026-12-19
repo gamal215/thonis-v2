@@ -2593,31 +2593,42 @@ function makeSerpent() { var s = deepSpot(80); return { type: 'serp', x: s[0], z
 function makeShark() { var s = deepSpot(60); return { type: 'shark', x: s[0], z: s[1], y: -1.4, yaw: 0, hp: 30, max: 30, st: 'patrol', cool: 0, ph: rnd() * 6.28, alive: 1, kind: 'mon' }; }
 function whaleMesh() {
   var b = new Builder();
-  var back = [0.17, 0.22, 0.27], belly = [0.55, 0.59, 0.59], fin = [0.13, 0.17, 0.21], i;
-  // body: eight sections with a stepped dome so the back reads round from the water
-  for (i = 0; i < 8; i++) {
-    var t = i / 7, z = (t - 0.5) * 8.6;
-    var w = 2.05 * (0.28 + 0.72 * Math.sin(Math.PI * (0.13 + 0.78 * t)));
-    var h = 1.75 * (0.30 + 0.70 * Math.sin(Math.PI * (0.15 + 0.74 * t)));
-    b.box(0, -h * 0.62, z, w, h * 0.40, 1.26, 0, back, 0.05);
-    b.box(0, -h * 0.24, z, w * 0.84, h * 0.30, 1.24, 0, back, 0.05);
-    b.box(0, h * 0.04, z, w * 0.50, h * 0.26, 1.16, 0, back, 0.05);
-    b.box(0, -h * 0.95, z, w * 0.70, h * 0.34, 1.20, 0, belly, 0.05);
-  }
-  b.box(0, -0.55, 4.55, 1.30, 0.85, 1.15, 0, back, 0.05);
-  b.box(0, -1.25, 4.95, 0.95, 0.55, 0.65, 0, belly, 0.05);
-  b.box(0, 0.26, 3.70, 0.30, 0.10, 0.46, 0, [0.08, 0.11, 0.14], 0.03);
-  b.tri([0, 0.30, -0.20], [0, 1.10, -0.95], [0, 0.30, -1.20], fin, 0.04);
-  b.tri([0, 0.30, -0.20], [0, 0.30, -1.20], [0, 1.10, -0.95], fin, 0.04);
-  b.tri([0.92, -0.75, 2.20], [2.10, -1.05, 1.30], [1.00, -1.15, 1.60], fin, 0.04);
-  b.tri([0.92, -0.75, 2.20], [1.00, -1.15, 1.60], [2.10, -1.05, 1.30], fin, 0.04);
-  b.tri([-0.92, -0.75, 2.20], [-2.10, -1.05, 1.30], [-1.00, -1.15, 1.60], fin, 0.04);
-  b.tri([-0.92, -0.75, 2.20], [-1.00, -1.15, 1.60], [-2.10, -1.05, 1.30], fin, 0.04);
-  b.box(0, -0.80, -4.55, 0.62, 0.56, 1.10, 0, back, 0.05);
-  b.tri([0, -0.60, -5.05], [1.70, -0.52, -5.60], [0.18, -0.62, -5.35], fin, 0.04);
-  b.tri([0, -0.60, -5.05], [0.18, -0.62, -5.35], [1.70, -0.52, -5.60], fin, 0.04);
-  b.tri([0, -0.60, -5.05], [-1.70, -0.52, -5.60], [-0.18, -0.62, -5.35], fin, 0.04);
-  b.tri([0, -0.60, -5.05], [-0.18, -0.62, -5.35], [-1.70, -0.52, -5.60], fin, 0.04);
+  var back = [0.19, 0.24, 0.30], belly = [0.52, 0.57, 0.58], fin = [0.15, 0.19, 0.24];
+  // smooth body: sections along +z, nose at +z, tail at -z
+  b.loftZ([
+    { z: 4.85, y: -0.52, r: 0.12 },
+    { z: 4.30, y: -0.44, r: 0.42 },
+    { z: 3.60, y: -0.34, r: 0.78 },
+    { z: 2.60, y: -0.26, r: 1.02 },
+    { z: 1.20, y: -0.22, r: 1.10 },
+    { z: -0.40, y: -0.24, r: 1.00 },
+    { z: -2.00, y: -0.34, r: 0.70 },
+    { z: -3.40, y: -0.46, r: 0.38 },
+    { z: -4.20, y: -0.54, r: 0.16 }
+  ], 14, back, 0.045);
+  // lighter jaw / throat
+  b.loftZ([
+    { z: 4.40, y: -0.86, r: 0.30 },
+    { z: 3.40, y: -0.96, r: 0.62 },
+    { z: 2.30, y: -1.02, r: 0.70 }
+  ], 10, belly, 0.03);
+  // dorsal fin
+  b.tri([0, 0.32, -1.35], [0, 0.95, -2.35], [0, 0.30, -2.45], fin, 0.04);
+  b.tri([0, 0.32, -1.35], [0, 0.30, -2.45], [0, 0.95, -2.35], fin, 0.04);
+  b.tri([0.10, 0.30, -1.40], [0, 0.95, -2.35], [0.10, 0.28, -2.42], fin, 0.04);
+  b.tri([0.10, 0.30, -1.40], [0.10, 0.28, -2.42], [0, 0.95, -2.35], fin, 0.04);
+  b.tri([-0.10, 0.30, -1.40], [0, 0.95, -2.35], [-0.10, 0.28, -2.42], fin, 0.04);
+  b.tri([-0.10, 0.30, -1.40], [-0.10, 0.28, -2.42], [0, 0.95, -2.35], fin, 0.04);
+  // flukes
+  b.tri([0, -0.52, -4.10], [1.85, -0.46, -4.95], [0.14, -0.54, -4.60], fin, 0.04);
+  b.tri([0, -0.52, -4.10], [0.14, -0.54, -4.60], [1.85, -0.46, -4.95], fin, 0.04);
+  b.tri([0, -0.52, -4.10], [-1.85, -0.46, -4.95], [-0.14, -0.54, -4.60], fin, 0.04);
+  b.tri([0, -0.52, -4.10], [-0.14, -0.54, -4.60], [-1.85, -0.46, -4.95], fin, 0.04);
+  // flippers
+  b.tri([0.95, -0.62, 2.55], [2.15, -0.86, 1.70], [1.00, -0.92, 1.95], fin, 0.04);
+  b.tri([0.95, -0.62, 2.55], [1.00, -0.92, 1.95], [2.15, -0.86, 1.70], fin, 0.04);
+  b.tri([-0.95, -0.62, 2.55], [-2.15, -0.86, 1.70], [-1.00, -0.92, 1.95], fin, 0.04);
+  b.tri([-0.95, -0.62, 2.55], [-1.00, -0.92, 1.95], [-2.15, -0.86, 1.70], fin, 0.04);
   return vbo(b.mesh());
 }
 function makeWhale(x, z) {
@@ -2649,7 +2660,7 @@ function updateWhales(dt) {
     var cyc = (W.t * 0.075 + W.ph * 0.16) % 1;
     var up = cyc < 0.42 ? Math.sin(cyc / 0.42 * Math.PI) : 0;
     W.up = up;
-    W.y = -2.5 + up * 3.0;
+    W.y = -2.45 + up * 2.70;
     if (up > 0.88 && !W.blown) { W.blown = 1; whaleSpout(W); }
     if (up < 0.35) W.blown = 0;
   }
@@ -4345,7 +4356,7 @@ window.__thonis = {
   KINGDOMS: KINGDOMS, PIRATES: PIRATES, NAVY: NAVY, MON: MON, ROUTES: ROUTES, SEA: SEA,
   portTo: function (id) { var K = KING[id]; var l = landSpot(K); window.__thonis.tp(l.x, l.z); },
   money: function (n) { S.dinar = n; refreshVitals(); },
-  sail: function (a, b) { startVoyage(KING[a], KING[b]); },
+  sail: function (a, b) { startVoyage(KINGDOMS[a], KINGDOMS[b]); },
   merchant: function (id) { openMerchant(KING[id]); },
   inspect: function (id, stolen) { S.contraband = stolen || 0; S.mode = 'ship'; openInspection(KING[id || 'thonis'], NAVY[0]); },
   strike: strike, dmg: function (n) { damagePlayer(n, 'اختبار'); },
